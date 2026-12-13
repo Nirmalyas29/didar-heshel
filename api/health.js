@@ -19,6 +19,23 @@ const REDIS_ENV_CANDIDATES = [
   'STORAGE_TOKEN',
 ]
 
+// Shape of REDIS_URL only — never the URL or its password.
+function redisUrlHint() {
+  const raw = (process.env.REDIS_URL || '').trim()
+  if (!raw) return null
+  try {
+    const parsed = new URL(raw)
+    return {
+      scheme: parsed.protocol.replace(':', ''),
+      upstashHost: /\.upstash\.io$/i.test(parsed.hostname),
+      hasPassword: Boolean(parsed.password),
+      passwordLength: (parsed.password || '').length,
+    }
+  } catch {
+    return { scheme: 'unparseable' }
+  }
+}
+
 function withTimeout(promise, ms) {
   let timer
   const timeout = new Promise((_, reject) => {
@@ -69,6 +86,8 @@ export default async function handler(req, res) {
       ok: false,
       ...base,
       redis: 'connection-failed',
+      redisEnvNames: REDIS_ENV_CANDIDATES.filter((name) => Boolean(process.env[name])),
+      redisUrlHint: redisUrlHint(),
       message: 'Could not reach Upstash Redis. Check the credentials and that the database is active.',
     })
   }
