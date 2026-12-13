@@ -3,8 +3,14 @@ import { Container, Logo, WhatsAppButton } from '@/components/ui'
 import { NAV_LINKS, SITE } from '@/config/site'
 
 const YEAR = new Date().getFullYear()
+const PENDING = 'To be added'
+const heading = 'font-display text-xl font-semibold text-mustard-300'
+const link = 'inline-block py-1 text-cream/80 transition-colors hover:text-mustard'
 
-/** Contact details and social links appear only once they are filled in (src/config/site.js). */
+/**
+ * Site-wide footer, rendered once by MainLayout.
+ * Fill in contact details and social URLs in src/config/site.js; empty values show as "To be added".
+ */
 export default function Footer() {
   const { phone, email, address, hours } = SITE.contact
   const details = [
@@ -12,51 +18,63 @@ export default function Footer() {
     ['Email', email, email && `mailto:${email}`],
     ['Address', address],
     ['Hours', hours],
-  ].filter(([, value]) => value)
-  const social = Object.entries(SITE.social).filter(([, url]) => url)
+  ]
+  const social = [
+    ['Instagram', SITE.social.instagram],
+    ['Facebook', SITE.social.facebook],
+  ]
 
   return (
     <footer className="bg-secondary text-cream">
-      <Container className="flex flex-col gap-12 py-14 md:flex-row md:justify-between">
+      <Container className="grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-[1.5fr_0.7fr_1.1fr_0.9fr] lg:py-14">
         <div className="max-w-sm">
           <Logo tone="light" />
-          <p className="mt-5 text-cream/80">{SITE.tagline}</p>
+          <p lang="bn" className="mt-5 font-bengali text-2xl text-mustard-300">{SITE.taglineBn}</p>
+          <p className="mt-2 text-cream/80">{SITE.tagline}</p>
           <WhatsAppButton variant="accent" className="mt-6" />
         </div>
 
         <nav aria-label="Footer">
-          <h2 className="font-display text-xl text-mustard-300">Explore</h2>
-          <ul className="mt-4 space-y-2">
-            {NAV_LINKS.map((link) => (
-              <li key={link.to}>
-                <Link to={link.to} className="text-cream/80 transition-colors hover:text-mustard">{link.label}</Link>
+          <h2 className={heading}>Explore</h2>
+          <ul className="mt-3">
+            {NAV_LINKS.map(({ to, label }) => (
+              <li key={to}>
+                <Link to={to} className={link}>{label}</Link>
               </li>
             ))}
           </ul>
         </nav>
 
-        {(details.length > 0 || social.length > 0) && (
-          <div>
-            <h2 className="font-display text-xl text-mustard-300">Get in touch</h2>
-            <dl className="mt-4 space-y-2 text-cream/80">
-              {details.map(([label, value, href]) => (
-                <div key={label}>
-                  <dt className="sr-only">{label}</dt>
-                  <dd>{href ? <a href={href} className="hover:text-mustard">{value}</a> : value}</dd>
-                </div>
-              ))}
-            </dl>
-            {social.length > 0 && (
-              <ul className="mt-4 flex gap-5">
-                {social.map(([name, url]) => (
-                  <li key={name}>
-                    <a href={url} target="_blank" rel="noopener noreferrer" className="text-cream/80 capitalize hover:text-mustard">{name}</a>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        )}
+        <div>
+          <h2 className={heading}>Get in touch</h2>
+          <dl className="mt-3 space-y-2">
+            {details.map(([label, value, href]) => (
+              <div key={label} className="grid grid-cols-[5rem_minmax(0,1fr)] gap-3">
+                <dt className="text-cream/70">{label}</dt>
+                <dd className="break-words">
+                  {href ? <a href={href} className="hover:text-mustard">{value}</a> : value || <span className="text-cream/70 italic">{PENDING}</span>}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+
+        <div>
+          <h2 className={heading}>Follow us</h2>
+          <ul className="mt-3">
+            {social.map(([name, url]) => (
+              <li key={name}>
+                {url ? (
+                  <a href={url} target="_blank" rel="noopener noreferrer" className={link}>{name}</a>
+                ) : (
+                  <span className="inline-block py-1 text-cream/70">
+                    {name} <span className="italic">({PENDING.toLowerCase()})</span>
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
       </Container>
 
       <div className="border-t border-cream/15">

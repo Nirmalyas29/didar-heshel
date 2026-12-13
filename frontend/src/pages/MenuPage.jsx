@@ -18,7 +18,7 @@ export function Component() {
   return (
     <>
       <Seo title="Menu" description="Browse the Didar Heshel menu of traditional Bengali home-cooked food." />
-      <section className="bg-alpona bg-surface py-14 sm:py-20">
+      <section className="bg-alpona bg-surface py-10 sm:py-14">
         <Container className="max-w-3xl text-center">
           <p className="animate-fade-up font-bengali text-2xl text-primary">আমাদের মেনু</p>
           <h1 className="animate-fade-up mt-2 text-5xl font-semibold sm:text-6xl" style={{ animationDelay: '120ms' }}>Our Menu</h1>
@@ -33,21 +33,21 @@ export function Component() {
       <MenuToolbar categories={MENU.categories} query={query} onQuery={setQuery} category={category} onCategory={setCategory} count={dishes.length} />
       {!filtering && <WeekendSpecials />}
 
-      <Section>
+      <Section className="py-12 sm:py-14 lg:py-16">
         {groups.length === 0 ? (
           <div className="text-center">
             <SectionHeading as="h2" title="No dishes found" subtitle="Try a different word, or clear the filters." />
             <Button className="mt-8" variant="outline" onClick={reset}>Clear filters</Button>
           </div>
         ) : (
-          <div className="space-y-16">
+          <div className="space-y-12 lg:space-y-14">
             {groups.map(({ category: c, items }) => (
-              <section key={c.id} aria-labelledby={`cat-${c.id}`}>
-                <h2 id={`cat-${c.id}`} className="flex flex-wrap items-baseline gap-x-4 text-3xl font-semibold sm:text-4xl">
+              <section key={c.id} aria-labelledby={`cat-${c.id}`} className="lg:grid lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-8">
+                <h2 id={`cat-${c.id}`} className="flex flex-wrap items-baseline gap-x-4 text-3xl font-semibold sm:text-4xl lg:flex-col lg:items-start lg:gap-y-1 lg:self-start">
                   {c.name}
                   <span className="font-bengali text-2xl font-normal text-primary">{c.nameBn}</span>
                 </h2>
-                <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                <ul className="mt-6 grid gap-6 sm:grid-cols-2 lg:mt-0">
                   {items.map((dish) => <li key={dish.id}><MenuCard dish={dish} category={c} /></li>)}
                 </ul>
               </section>

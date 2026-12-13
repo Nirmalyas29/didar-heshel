@@ -6,11 +6,13 @@ export const SITE = {
     en: 'Didar Heshel',
     bn: 'দিদার হেঁশেল',
   },
+  // From the logo artwork.
+  taglineBn: 'দেদার খাবার',
   // Placeholder copy — replace once the brand voice is finalised.
   tagline: 'Traditional Bengali cooking, from our kitchen to your table.',
   description:
     'Didar Heshel (দিদার হেঁশেল) — a premium Bengali cloud kitchen rooted in heritage recipes.',
-  // Contact details. Leave a value empty ('') to hide it everywhere it is shown.
+  // Contact details and social links. While a value is empty (''), the footer shows "To be added".
   contact: {
     whatsappNumber: '', // digits only, with country code and no "+" (e.g. 91XXXXXXXXXX)
     whatsappMessage: "Hello Didar Heshel, I'd like to place an order.",
