@@ -1,0 +1,147 @@
+@import 'tailwindcss';
+
+/*
+ * Didar Heshel design tokens.
+ * Everything visual (colour, type, radius, shadow, motion) is defined here once
+ * and consumed through Tailwind utilities, e.g. `bg-terracotta`, `text-cocoa`,
+ * `font-display`, `shadow-soft`.
+ */
+
+@theme {
+  /* ---- Brand colours ---------------------------------------------------- */
+
+  /* Terracotta #A65336 — primary */
+  --color-terracotta: #a65336;
+  --color-terracotta-50: color-mix(in oklab, #a65336 8%, white);
+  --color-terracotta-100: color-mix(in oklab, #a65336 16%, white);
+  --color-terracotta-200: color-mix(in oklab, #a65336 30%, white);
+  --color-terracotta-300: color-mix(in oklab, #a65336 50%, white);
+  --color-terracotta-400: color-mix(in oklab, #a65336 75%, white);
+  --color-terracotta-dark: color-mix(in oklab, #a65336 82%, black);
+  --color-terracotta-darker: color-mix(in oklab, #a65336 62%, black);
+
+  /* Mustard #D5A642 — accent */
+  --color-mustard: #d5a642;
+  --color-mustard-50: color-mix(in oklab, #d5a642 10%, white);
+  --color-mustard-100: color-mix(in oklab, #d5a642 20%, white);
+  --color-mustard-200: color-mix(in oklab, #d5a642 38%, white);
+  --color-mustard-300: color-mix(in oklab, #d5a642 58%, white);
+  --color-mustard-400: color-mix(in oklab, #d5a642 80%, white);
+  --color-mustard-dark: color-mix(in oklab, #d5a642 82%, black);
+  --color-mustard-darker: color-mix(in oklab, #d5a642 62%, black);
+
+  /* Cream #FFF8EB — page background / surfaces */
+  --color-cream: #fff8eb;
+  --color-cream-light: color-mix(in oklab, #fff8eb 55%, white);
+  --color-cream-dark: color-mix(in oklab, #fff8eb 90%, #d5a642);
+  --color-cream-deep: color-mix(in oklab, #fff8eb 78%, #d5a642);
+
+  /* Deep green #344B38 — secondary */
+  --color-forest: #344b38;
+  --color-forest-50: color-mix(in oklab, #344b38 8%, white);
+  --color-forest-100: color-mix(in oklab, #344b38 16%, white);
+  --color-forest-200: color-mix(in oklab, #344b38 30%, white);
+  --color-forest-300: color-mix(in oklab, #344b38 50%, white);
+  --color-forest-400: color-mix(in oklab, #344b38 75%, white);
+  --color-forest-dark: color-mix(in oklab, #344b38 80%, black);
+  --color-forest-darker: color-mix(in oklab, #344b38 60%, black);
+
+  /* Dark brown #38271F — text / dark surfaces */
+  --color-cocoa: #38271f;
+  --color-cocoa-50: color-mix(in oklab, #38271f 8%, white);
+  --color-cocoa-100: color-mix(in oklab, #38271f 16%, white);
+  --color-cocoa-200: color-mix(in oklab, #38271f 30%, white);
+  --color-cocoa-300: color-mix(in oklab, #38271f 50%, white);
+  --color-cocoa-400: color-mix(in oklab, #38271f 72%, white);
+  --color-cocoa-dark: color-mix(in oklab, #38271f 78%, black);
+
+  /* ---- Typography ------------------------------------------------------- */
+  /* Latin glyphs come from the first family, Bengali glyphs fall through to
+     the Bengali face — so one stack works for mixed-script text. */
+  --font-display: 'Cormorant Garamond', 'Tiro Bangla', 'Noto Serif Bengali', Georgia, serif;
+  --font-sans: 'Jost', 'Hind Siliguri', 'Noto Sans Bengali', system-ui, sans-serif;
+  --font-bengali: 'Tiro Bangla', 'Noto Serif Bengali', serif;
+
+  /* ---- Shape & depth ---------------------------------------------------- */
+  --radius-card: 1.25rem;
+  --shadow-soft: 0 1px 2px rgb(56 39 31 / 6%), 0 8px 24px -8px rgb(56 39 31 / 14%);
+  --shadow-lifted: 0 2px 4px rgb(56 39 31 / 8%), 0 18px 40px -12px rgb(56 39 31 / 26%);
+
+  /* ---- Motion ----------------------------------------------------------- */
+  --animate-fade-up: fade-up 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+/* Semantic aliases — use these in components so a re-theme is a one-line change. */
+@theme inline {
+  --color-surface: var(--color-cream);
+  --color-surface-alt: var(--color-cream-dark);
+  --color-ink: var(--color-cocoa);
+  --color-primary: var(--color-terracotta);
+  --color-primary-hover: var(--color-terracotta-dark);
+  --color-accent: var(--color-mustard);
+  --color-secondary: var(--color-forest);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-surface text-ink font-sans antialiased;
+    line-height: 1.7; /* Bengali conjuncts need more vertical room than Latin */
+    min-height: 100vh;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    @apply font-display text-ink;
+    line-height: 1.25;
+    letter-spacing: -0.005em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background: var(--color-mustard);
+    color: var(--color-cocoa);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-mustard-dark);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
