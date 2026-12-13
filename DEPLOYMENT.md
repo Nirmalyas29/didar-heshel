@@ -54,6 +54,7 @@ Rules:
 - Changing a variable only affects **new** deployments — redeploy afterwards.
 - Preview and Production use separate key prefixes (`dh:preview:…` vs `dh:production:…`), so they can safely share one Redis database. Use a separate database for Production if you prefer hard isolation.
 - If you add Upstash through the Vercel Marketplace integration it creates `KV_REST_API_URL` / `KV_REST_API_TOKEN` instead. The server also accepts those names, so either approach works — but use one pair consistently.
+- Alternatively, set a single `REDIS_URL` (`redis://` or `rediss://`) — for example from a Redis Cloud database added through the Vercel Marketplace. The server detects it and uses a standard Redis client over TCP.
 - Later, when PostgreSQL is added, put its connection string in `DATABASE_URL` (also without `VITE_`).
 
 ## 5. Deploy and verify

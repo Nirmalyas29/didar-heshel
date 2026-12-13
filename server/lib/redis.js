@@ -1,15 +1,21 @@
-import { Redis } from '@upstash/redis'
+import { Redis as UpstashRedis } from '@upstash/redis'
+import Redis from 'ioredis'
 
 /*
- * Server-only Upstash Redis access. Credentials come from
- * UPSTASH_REDIS_REST_URL / UPSTASH_REDIS_REST_TOKEN, or the names created by
- * Vercel's Upstash Marketplace integration (KV_REST_API_URL / KV_REST_API_TOKEN).
- * They must never be imported into, or exposed to, the frontend (no VITE_ vars).
+ * Server-only Redis access. Two configurations are supported:
+ *
+ *   1. Upstash REST  — UPSTASH_REDIS_REST_URL / UPSTASH_REDIS_REST_TOKEN
+ *                      (or KV_REST_API_URL / KV_REST_API_TOKEN from Vercel KV)
+ *   2. Any Redis URL — REDIS_URL (redis:// or rediss://), e.g. Redis Cloud
+ *                      added through the Vercel Marketplace
+ *
+ * Credentials must never be imported into, or exposed to, the frontend
+ * (no VITE_ variables).
  */
 
 export class RedisConfigError extends Error {
   constructor(status) {
-    super(`Upstash Redis is ${status}`)
+    super(`Redis is ${status}`)
     this.name = 'RedisConfigError'
     this.status = status
   }
@@ -18,45 +24,96 @@ export class RedisConfigError extends Error {
 // Tolerate stray whitespace/quotes when values are pasted into dashboards.
 const clean = (value) => (value ?? '').trim().replace(/^(['"])(.*)\1$/, '$2').trim()
 
-// Upstash's TCP URL is rediss://default:<token>@<host>:6379. The same token
-// works against the REST endpoint at https://<host>, so derive it when only
-// REDIS_URL was injected by the Vercel integration.
-function fromRedisUrl(raw) {
-  const value = clean(raw)
-  if (!value) return null
-  if (/^https?:\/\//i.test(value)) return { url: value, token: '' }
-  try {
-    const parsed = new URL(value)
-    if (parsed.protocol !== 'redis:' && parsed.protocol !== 'rediss:') return null
-    return {
-      url: `https://${parsed.hostname}`,
-      token: decodeURIComponent(parsed.password || parsed.username || ''),
-    }
-  } catch {
-    return null
-  }
-}
-
-function readEnv() {
-  const directUrl = clean(process.env.UPSTASH_REDIS_REST_URL ?? process.env.KV_REST_API_URL)
-  const directToken = clean(
-    process.env.UPSTASH_REDIS_REST_TOKEN ?? process.env.KV_REST_API_TOKEN ?? process.env.REDIS_TOKEN,
-  )
-  if (directUrl && directToken) return { url: directUrl, token: directToken }
-
-  const derived = fromRedisUrl(process.env.REDIS_URL)
+function restCredentials() {
   return {
-    url: directUrl || derived?.url || '',
-    token: directToken || derived?.token || '',
+    url: clean(process.env.UPSTASH_REDIS_REST_URL ?? process.env.KV_REST_API_URL),
+    token: clean(
+      process.env.UPSTASH_REDIS_REST_TOKEN ?? process.env.KV_REST_API_TOKEN ?? process.env.REDIS_TOKEN,
+    ),
   }
 }
 
-/** Returns 'ok' | 'not-configured' | 'invalid-config' (e.g. a redis:// URL instead of the REST https:// URL). */
+function tcpUrl() {
+  const url = clean(process.env.REDIS_URL)
+  return /^rediss?:\/\//i.test(url) ? url : ''
+}
+
+/** Returns 'ok' | 'not-configured' | 'invalid-config'. */
 export function redisConfigStatus() {
-  const { url, token } = readEnv()
-  if (!url || !token) return 'not-configured'
-  if (!/^https?:\/\//i.test(url)) return 'invalid-config'
-  return 'ok'
+  const { url, token } = restCredentials()
+  if (url && token) return /^https?:\/\//i.test(url) ? 'ok' : 'invalid-config'
+  if (tcpUrl()) return 'ok'
+  return 'not-configured'
+}
+
+/**
+ * Mirrors the subset of the @upstash/redis API this app uses, on top of a
+ * standard Redis connection. Upstash JSON-serialises values transparently,
+ * so the adapter does the same.
+ */
+class NodeRedisAdapter {
+  constructor(url) {
+    this.client = new Redis(url, {
+      connectTimeout: 5000,
+      maxRetriesPerRequest: 2,
+      retryStrategy: (times) => Math.min(times * 200, 2000),
+    })
+    // ioredis throws on an unhandled 'error' event; failures surface per command.
+    this.client.on('error', () => {})
+  }
+
+  async get(key) {
+    const raw = await this.client.get(key)
+    if (raw === null || raw === undefined) return null
+    try {
+      return JSON.parse(raw)
+    } catch {
+      return raw
+    }
+  }
+
+  async set(key, value, options = {}) {
+    const raw = typeof value === 'string' ? value : JSON.stringify(value)
+    if (options.ex) return this.client.set(key, raw, 'EX', options.ex)
+    if (options.px) return this.client.set(key, raw, 'PX', options.px)
+    return this.client.set(key, raw)
+  }
+
+  async del(...keys) {
+    return this.client.del(...keys)
+  }
+
+  async expire(key, seconds, mode) {
+    return mode ? this.client.expire(key, seconds, mode) : this.client.expire(key, seconds)
+  }
+
+  async ping() {
+    return this.client.ping()
+  }
+
+  pipeline() {
+    const pipeline = this.client.pipeline()
+    const chain = {
+      incr: (key) => {
+        pipeline.incr(key)
+        return chain
+      },
+      expire: (key, seconds, mode) => {
+        if (mode) pipeline.expire(key, seconds, mode)
+        else pipeline.expire(key, seconds)
+        return chain
+      },
+      exec: async () => {
+        const rows = await pipeline.exec()
+        if (!rows) return []
+        return rows.map(([error, result]) => {
+          if (error) throw error
+          return result
+        })
+      },
+    }
+    return chain
+  }
 }
 
 let cached = { key: '', client: null }
@@ -66,13 +123,18 @@ export function getRedis() {
   const status = redisConfigStatus()
   if (status !== 'ok') throw new RedisConfigError(status)
 
-  const { url, token } = readEnv()
-  const key = `${url}\n${token}`
+  const rest = restCredentials()
+  const tcp = tcpUrl()
+  const useRest = Boolean(rest.url && rest.token)
+  const key = useRest ? `rest\n${rest.url}\n${rest.token}` : `tcp\n${tcp}`
+
   if (cached.key !== key) {
     cached = {
       key,
-      // One quick retry: serverless functions should fail fast, not hang.
-      client: new Redis({ url, token, retry: { retries: 1, backoff: () => 150 } }),
+      client: useRest
+        ? // One quick retry: serverless functions should fail fast, not hang.
+          new UpstashRedis({ url: rest.url, token: rest.token, retry: { retries: 1, backoff: () => 150 } })
+        : new NodeRedisAdapter(tcp),
     }
   }
   return cached.client

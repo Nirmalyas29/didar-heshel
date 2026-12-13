@@ -71,7 +71,7 @@ export default async function handler(req, res) {
       message:
         configStatus === 'invalid-config'
           ? 'UPSTASH_REDIS_REST_URL must be the https:// REST URL from the Upstash console.'
-          : 'Set UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN in the Vercel project environment variables.',
+          : 'Set UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN, or a REDIS_URL, in the Vercel project environment variables.',
     })
   }
 
