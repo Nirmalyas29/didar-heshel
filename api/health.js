@@ -25,8 +25,10 @@ function redisUrlHint() {
   if (!raw) return null
   try {
     const parsed = new URL(raw)
+    const labels = parsed.hostname.split('.')
     return {
       scheme: parsed.protocol.replace(':', ''),
+      hostSuffix: labels.slice(-2).join('.'),
       upstashHost: /\.upstash\.io$/i.test(parsed.hostname),
       hasPassword: Boolean(parsed.password),
       passwordLength: (parsed.password || '').length,
