@@ -1,7 +1,7 @@
 import { Seo } from '@/components/common'
 import Frame from '@/components/story/Frame'
 import Pending from '@/components/story/Pending'
-import { Button, Container, Ornament, Section, WhatsAppButton } from '@/components/ui'
+import { Button, Container, Ornament, Section, SectionHeading, WhatsAppButton } from '@/components/ui'
 import { ROUTES } from '@/constants/routes'
 import { STORY } from '@/content/story'
 
@@ -9,109 +9,151 @@ const after = (ms) => ({ animationDelay: `${ms}ms` })
 const h2 = 'text-4xl font-semibold sm:text-5xl'
 
 export function Component() {
-  const { hero, aunt, handsPhoto, meal, household, closing } = STORY
+  const { name, hero, hands, traditions, recipes, philosophy, message, meal, closing } = STORY
+  const herName = name ?? 'Her name, to be added'
 
   return (
     <>
-      <Seo title="Our Story" description="The home cooking and family kitchen behind Didar Heshel." />
+      <Seo title="Our Story" description="Meet the woman behind the Didar Heshel kitchen." />
 
+      {/* Portrait */}
       <section className="bg-alpona bg-surface">
-        <Container className="grid items-center gap-12 py-12 sm:py-16 lg:grid-cols-[1fr_1fr] lg:gap-20 lg:py-20">
+        <Container className="grid items-center gap-10 py-12 sm:py-16 lg:grid-cols-[1.05fr_0.95fr] lg:gap-20 lg:py-20">
           <div className="text-center lg:text-left">
-            <p lang="bn" className="animate-fade-up font-bengali text-3xl text-primary">{hero.titleBn}</p>
-            <h1 className="animate-fade-up mt-3 text-6xl leading-none font-semibold sm:text-7xl lg:text-8xl" style={after(120)}>
+            <p lang="bn" className="animate-fade-up font-bengali text-2xl text-primary sm:text-3xl">{hero.titleBn}</p>
+            <h1 className="animate-fade-up mt-4 text-5xl leading-[1.08] font-semibold sm:text-6xl lg:text-7xl" style={after(120)}>
               {hero.title}
             </h1>
-            <p className="animate-fade-up mx-auto mt-7 max-w-md font-display text-2xl leading-relaxed sm:text-3xl lg:mx-0" style={after(240)}>
+            <p className="animate-fade-up mx-auto mt-7 max-w-lg font-display text-2xl leading-relaxed sm:text-3xl lg:mx-0" style={after(240)}>
               {hero.lede}
             </p>
+            <Pending text={hero.intro} prompt={hero.introPrompt} className="mx-auto mt-6 max-w-lg lg:mx-0" />
           </div>
-          <Frame
-            {...hero.portrait}
-            caption={hero.name}
-            priority
-            motif="handi"
-            tone="clay"
-            className="mx-auto w-full max-w-lg"
-            shape="aspect-[4/5] rounded-t-full"
-          />
+          <figure className="mx-auto w-full max-w-md lg:max-w-lg">
+            <Frame {...hero.portrait} priority shape="aspect-[4/5] rounded-t-full" />
+            <figcaption className="mt-4 text-center font-display text-2xl font-semibold">{herName}</figcaption>
+          </figure>
         </Container>
         <div aria-hidden="true" className="story-paar" />
       </section>
 
-      <Section width="narrow" aria-labelledby="aunt-heading">
-        <h2 id="aunt-heading" className={h2}>{aunt.title}</h2>
-        <Ornament className="mt-5" />
-        <p className="mt-8 font-display text-2xl leading-relaxed sm:text-3xl">{aunt.intro}</p>
-        <div className="mt-8 space-y-4 text-lg">
-          {aunt.fields.map((f) => <Pending key={f.prompt} {...f} />)}
-        </div>
-        <figure className="mt-12 border-y-4 border-double border-primary/60 py-8 text-center text-primary">
-          <blockquote>
-            <Pending
-              text={aunt.quote && `“${aunt.quote}”`}
-              prompt={aunt.quotePrompt}
-              className="font-display text-2xl sm:text-3xl"
+      {/* Hands */}
+      <Section tone="sand" aria-label={hands.title}>
+        <SectionHeading title={hands.title} subtitle={hands.intro} />
+        <Pending text={hands.text} prompt={hands.prompt} className="mx-auto mt-6 max-w-2xl text-center" />
+        <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-[1fr_1.3fr_1fr] lg:items-center">
+          {hands.photos.map((photo, i) => (
+            <Frame
+              key={photo.label}
+              {...photo}
+              shape={i === 1 ? 'aspect-[4/5] rounded-t-full order-first sm:col-span-2 sm:mx-auto sm:w-full sm:max-w-md lg:order-none lg:col-span-1' : 'aspect-square rounded-card'}
             />
-          </blockquote>
-          {aunt.quote && hero.name && <figcaption className="mt-3 text-base text-cocoa-400">{hero.name}</figcaption>}
-        </figure>
-      </Section>
-
-      <Container>
-        <Frame {...handsPhoto} motif="bowl" tone="mustard" shape="aspect-[4/3] rounded-card sm:aspect-[21/9]" />
-      </Container>
-
-      <Section aria-labelledby="meal-heading">
-        <div className="lg:grid lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
-          <div className="lg:sticky lg:top-28 lg:self-start">
-            <h2 id="meal-heading" className={h2}>{meal.title}</h2>
-            <p className="mt-5 max-w-md text-lg text-cocoa-400">{meal.intro}</p>
-          </div>
-          <ol className="mt-10 border-l-2 border-mustard/60 lg:mt-0">
-            {meal.courses.map((c) => (
-              <li key={c.en} className="relative pb-10 pl-7 last:pb-0 sm:pl-10">
-                <span aria-hidden="true" className="absolute top-3 -left-[7px] h-3 w-3 rotate-45 bg-primary" />
-                <h3 className="flex flex-wrap items-baseline gap-x-4">
-                  <span lang="bn" className="font-bengali text-3xl text-primary">{c.bn}</span>
-                  <span className="text-2xl font-semibold">{c.en}</span>
-                </h3>
-                <p className="mt-2 text-lg">{c.about}</p>
-                <Pending text={c.family} prompt={meal.familyPrompt} className="mt-3 text-cocoa-400" />
-              </li>
-            ))}
-          </ol>
+          ))}
         </div>
       </Section>
 
-      <Section tone="forest" aria-labelledby="household-heading">
+      {/* Traditions */}
+      <Section tone="forest" aria-labelledby="traditions-heading">
         <div className="mx-auto max-w-2xl text-center">
-          <h2 id="household-heading" className={h2}>{household.title}</h2>
+          <h2 id="traditions-heading" className={h2}>{traditions.title}</h2>
           <Ornament className="mx-auto mt-5" />
-          <p className="mt-5 text-lg text-cream/80">{household.intro}</p>
+          <p className="mt-5 text-lg text-cream/80">{traditions.intro}</p>
         </div>
-        <ul className="mt-12 grid gap-10 md:grid-cols-3 md:gap-8">
-          {household.items.map((item) => (
+        <ul className="mt-12 grid gap-12 md:grid-cols-3 md:gap-8">
+          {traditions.items.map((item) => (
             <li key={item.en} className="mx-auto w-full max-w-sm text-center">
-              <Frame src={item.src} alt={item.en} motif={item.motif} tone="mustard" shape="aspect-square rounded-t-full" />
+              <Frame {...item.photo} shape="aspect-square rounded-t-full" />
               <h3 className="mt-5">
                 <span lang="bn" className="block font-bengali text-3xl text-mustard-300">{item.bn}</span>
                 <span className="block text-2xl font-semibold">{item.en}</span>
               </h3>
               <p className="mt-2 text-cream/80">{item.about}</p>
-              <Pending text={item.note} prompt={household.notePrompt} className="mt-4" />
+              <Pending text={item.note} prompt={traditions.notePrompt} className="mt-4" />
             </li>
           ))}
         </ul>
       </Section>
 
-      <Section width="narrow" tone="sand" className="text-center">
-        <p lang="bn" className="font-bengali text-3xl text-primary">{closing.bn}</p>
+      {/* Recipes */}
+      <Section aria-label={recipes.title}>
+        <SectionHeading title={recipes.title} subtitle={recipes.intro} />
+        <ul className="mt-12 grid gap-8 lg:grid-cols-3">
+          {recipes.items.map((r) => (
+            <li key={r.id} className="grid content-start gap-5 rounded-card bg-cream-light p-4 shadow-soft ring-1 ring-mustard/25 sm:grid-cols-2 sm:items-center lg:grid-cols-1 lg:items-start">
+              <Frame {...r.photo} shape="aspect-[4/3] rounded-2xl" />
+              <div className="px-1 pb-2">
+                {r.title ? <h3 className="text-2xl font-semibold">{r.title}</h3> : <Pending prompt={recipes.titlePrompt} />}
+                <Pending text={r.note} prompt={recipes.notePrompt} className="mt-3" />
+              </div>
+            </li>
+          ))}
+        </ul>
+      </Section>
+
+      {/* Philosophy */}
+      <Section tone="sand" aria-labelledby="philosophy-heading">
+        <div className="mx-auto max-w-3xl text-center">
+          <h2 id="philosophy-heading" className={h2}>{philosophy.title}</h2>
+          <Ornament className="mx-auto mt-5" />
+          <blockquote className="mt-8 text-primary">
+            <Pending text={philosophy.quote && `“${philosophy.quote}”`} prompt={philosophy.quotePrompt} className="font-display text-3xl leading-snug sm:text-4xl" />
+          </blockquote>
+        </div>
+        <ul className="mt-12 grid gap-8 md:grid-cols-3">
+          {philosophy.questions.map((q) => (
+            <li key={q.heading} className="border-t-4 border-double border-primary/60 pt-5 text-center">
+              <h3 className="text-2xl font-semibold">{q.heading}</h3>
+              <Pending text={q.text} prompt={q.prompt} className="mt-3" />
+            </li>
+          ))}
+        </ul>
+      </Section>
+
+      {/* Personal message */}
+      <Section aria-labelledby="message-heading">
+        <div className="grid items-center gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
+          <Frame {...message.photo} className="mx-auto w-full max-w-sm lg:max-w-none" shape="aspect-[4/5] rounded-card" />
+          <div className="rounded-card border border-mustard/60 bg-cream-light p-6 shadow-soft sm:p-10">
+            <h2 id="message-heading" className={h2}>{message.title}</h2>
+            <Ornament className="mt-5" />
+            <div className="mt-8 space-y-4 font-display text-2xl leading-relaxed">
+              {message.paragraphs
+                ? message.paragraphs.map((p, i) => <p key={i}>{p}</p>)
+                : <Pending prompt={message.prompt} />}
+            </div>
+            <p className="mt-8 text-right font-display text-2xl font-semibold text-primary">{herName}</p>
+          </div>
+        </div>
+      </Section>
+
+      {/* Supporting context */}
+      <Section tone="sand" aria-labelledby="meal-heading" className="py-12 sm:py-14 lg:py-16">
+        <div className="mx-auto max-w-2xl text-center">
+          <h2 id="meal-heading" className="text-3xl font-semibold sm:text-4xl">{meal.title}</h2>
+          <p className="mt-4 text-cocoa-400">{meal.intro}</p>
+        </div>
+        <ol className="mt-8 grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
+          {meal.courses.map((c) => (
+            <li key={c.en} className="border-l-2 border-mustard/60 pl-4">
+              <h3 className="flex flex-wrap items-baseline gap-x-3">
+                <span lang="bn" className="font-bengali text-2xl text-primary">{c.bn}</span>
+                <span className="text-xl font-semibold">{c.en}</span>
+              </h3>
+              <p className="mt-1 text-base">{c.about}</p>
+              {c.family && <p className="mt-2 text-primary">{c.family}</p>}
+            </li>
+          ))}
+        </ol>
+      </Section>
+
+      {/* Invitation */}
+      <Section width="narrow" tone="terracotta" className="text-center">
+        <p lang="bn" className="font-bengali text-3xl text-mustard-100">{closing.bn}</p>
         <h2 className={`mt-3 ${h2}`}>{closing.title}</h2>
-        <p className="mt-4 text-lg text-cocoa-400">{closing.text}</p>
+        <p className="mt-4 text-lg text-cream/90">{closing.text}</p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
-          <Button to={ROUTES.menu} size="lg">Explore the menu</Button>
-          <WhatsAppButton size="lg" />
+          <Button to={ROUTES.menu} size="lg" variant="accent">Explore the menu</Button>
+          <WhatsAppButton size="lg" variant="outlineLight" />
         </div>
       </Section>
     </>
