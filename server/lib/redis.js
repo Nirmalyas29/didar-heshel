@@ -2,8 +2,9 @@ import { Redis } from '@upstash/redis'
 
 /*
  * Server-only Upstash Redis access. Credentials come from
- * UPSTASH_REDIS_REST_URL / UPSTASH_REDIS_REST_TOKEN and must never be
- * imported into, or exposed to, the frontend (no VITE_ variables).
+ * UPSTASH_REDIS_REST_URL / UPSTASH_REDIS_REST_TOKEN, or the names created by
+ * Vercel's Upstash Marketplace integration (KV_REST_API_URL / KV_REST_API_TOKEN).
+ * They must never be imported into, or exposed to, the frontend (no VITE_ vars).
  */
 
 export class RedisConfigError extends Error {
@@ -19,8 +20,9 @@ const clean = (value) => (value ?? '').trim().replace(/^(['"])(.*)\1$/, '$2').tr
 
 function readEnv() {
   return {
-    url: clean(process.env.UPSTASH_REDIS_REST_URL),
-    token: clean(process.env.UPSTASH_REDIS_REST_TOKEN),
+    // Vercel's Upstash integration exposes the same REST credentials as KV_*.
+    url: clean(process.env.UPSTASH_REDIS_REST_URL ?? process.env.KV_REST_API_URL),
+    token: clean(process.env.UPSTASH_REDIS_REST_TOKEN ?? process.env.KV_REST_API_TOKEN),
   }
 }
 

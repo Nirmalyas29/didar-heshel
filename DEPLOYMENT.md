@@ -53,7 +53,7 @@ Rules:
 - **Never** add these with a `VITE_` prefix. `VITE_*` values are published in the browser bundle. `npm run build` deliberately fails if a `VITE_*` name looks like a secret.
 - Changing a variable only affects **new** deployments — redeploy afterwards.
 - Preview and Production use separate key prefixes (`dh:preview:…` vs `dh:production:…`), so they can safely share one Redis database. Use a separate database for Production if you prefer hard isolation.
-- If you add Upstash through the Vercel Marketplace integration it creates differently-named variables (`KV_REST_API_*`). This project reads **only** the two names above, so add them yourself.
+- If you add Upstash through the Vercel Marketplace integration it creates `KV_REST_API_URL` / `KV_REST_API_TOKEN` instead. The server also accepts those names, so either approach works — but use one pair consistently.
 - Later, when PostgreSQL is added, put its connection string in `DATABASE_URL` (also without `VITE_`).
 
 ## 5. Deploy and verify
