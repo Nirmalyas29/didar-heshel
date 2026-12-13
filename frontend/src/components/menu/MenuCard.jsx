@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import Stepper from '@/components/order/Stepper'
 import { Photo } from '@/components/ui'
 import { AVAILABILITY } from '@/content/menu'
 import { cn } from '@/lib/cn'
@@ -10,11 +10,8 @@ const pills = {
   soldOut: 'bg-cocoa-100 text-cocoa',
   tbc: 'bg-cream-deep text-cocoa-400',
 }
-const stepBtn = 'inline-flex h-11 w-11 items-center justify-center text-xl text-primary transition-colors hover:bg-cream-deep disabled:pointer-events-none disabled:opacity-40'
-
-/** One dish. The quantity stepper is visual only — it keeps local state and sends nothing anywhere. */
+/** One dish, with quantity controls tied to the cart. */
 export default function MenuCard({ dish, category }) {
-  const [qty, setQty] = useState(0)
   const soldOut = dish.availability === 'soldOut'
   const price = formatPrice(dish.price)
 
@@ -37,11 +34,7 @@ export default function MenuCard({ dish, category }) {
 
         <div className="mt-auto flex items-center justify-between gap-3 border-t border-mustard/30 pt-4">
           <p className={cn('font-medium', !price && 'text-sm text-cocoa-400 italic')}>{price ?? 'Price to be announced'}</p>
-          <div role="group" aria-label={`Quantity for ${dish.nameEn}`} className="inline-flex items-center rounded-full border border-mustard/60">
-            <button type="button" aria-label="Decrease quantity" className={stepBtn} disabled={soldOut || qty === 0} onClick={() => setQty((q) => Math.max(0, q - 1))}>−</button>
-            <span className="w-7 text-center font-medium" aria-live="polite">{qty}</span>
-            <button type="button" aria-label="Increase quantity" className={stepBtn} disabled={soldOut || qty >= 20} onClick={() => setQty((q) => Math.min(20, q + 1))}>+</button>
-          </div>
+          <Stepper id={dish.id} name={dish.nameEn} disabled={soldOut} />
         </div>
       </div>
     </article>

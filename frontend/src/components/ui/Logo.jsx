@@ -29,7 +29,7 @@ export default function Logo({ tone = 'dark', className, onClick }) {
         </span>
         <span
           className={cn(
-            'mt-1 font-display text-xs font-semibold tracking-[0.28em] uppercase',
+            'mt-1 font-display text-xs font-semibold tracking-[0.12em] uppercase sm:tracking-[0.28em]',
             tone === 'light' ? 'text-mustard' : 'text-primary',
           )}
         >

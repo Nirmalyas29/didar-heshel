@@ -4,8 +4,11 @@ import { MenuCard, MenuToolbar, WeekendSpecials } from '@/components/menu'
 import { Button, Container, Section, SectionHeading, WhatsAppButton } from '@/components/ui'
 import { MENU } from '@/content/menu'
 import { filterDishes } from '@/lib/menu'
+import { ROUTES } from '@/constants/routes'
+import { useCart } from '@/features/cart/CartContext'
 
 export function Component() {
+  const { count } = useCart()
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState('all')
   const dishes = useMemo(() => filterDishes(MENU, { query, category }), [query, category])
@@ -24,7 +27,7 @@ export function Component() {
           <h1 className="animate-fade-up mt-2 text-5xl font-semibold sm:text-6xl" style={{ animationDelay: '120ms' }}>Our Menu</h1>
           {MENU.meta.isSample && (
             <p className="mx-auto mt-6 max-w-xl rounded-2xl border border-mustard/60 bg-cream-light px-5 py-3 text-sm text-cocoa-400">
-              Sample menu: dishes, descriptions, prices and availability are placeholders until the final menu is added. Quantity controls are a preview only.
+              Sample menu: dishes, descriptions, prices and availability are placeholders until the final menu is added.
             </p>
           )}
         </Container>
@@ -61,6 +64,12 @@ export function Component() {
         <p className="mt-3 text-lg text-cocoa-400">Message us on WhatsApp.</p>
         <WhatsAppButton size="lg" className="mt-6" />
       </Section>
+
+      {count > 0 && (
+        <div className="sticky bottom-4 z-30 flex justify-center px-4">
+          <Button to={ROUTES.cart} size="lg" className="shadow-lifted">Review order ({count})</Button>
+        </div>
+      )}
     </>
   )
 }

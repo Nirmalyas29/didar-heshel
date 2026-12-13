@@ -19,6 +19,8 @@ export const router = createBrowserRouter([
       { path: ROUTES.menu.slice(1), lazy: () => import('@/pages/MenuPage') },
       { path: ROUTES.about.slice(1), lazy: () => import('@/pages/AboutPage') },
       { path: ROUTES.contact.slice(1), lazy: () => import('@/pages/ContactPage') },
+      { path: ROUTES.cart.slice(1), lazy: () => import('@/pages/CartPage') },
+      { path: ROUTES.admin.slice(1), lazy: () => import('@/pages/AdminPage') },
       { path: '*', lazy: () => import('@/pages/NotFoundPage') },
     ],
   },

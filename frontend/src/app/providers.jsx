@@ -1,8 +1,6 @@
-/**
- * Global providers live here so main.jsx stays tiny.
- * Add data-fetching (e.g. TanStack Query), auth/session or cart context here
- * once the backend exists.
- */
+import { CartProvider } from '@/features/cart/CartContext'
+
+/** Global providers live here so main.jsx stays tiny. */
 export default function AppProviders({ children }) {
-  return children
+  return <CartProvider>{children}</CartProvider>
 }

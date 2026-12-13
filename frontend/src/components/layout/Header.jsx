@@ -2,6 +2,8 @@ import { useCallback, useState } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
 import { Container, Logo, WhatsAppButton } from '@/components/ui'
 import { NAV_LINKS } from '@/config/site'
+import { ROUTES } from '@/constants/routes'
+import { useCart } from '@/features/cart/CartContext'
 import { useEscapeKey } from '@/hooks/useEscapeKey'
 import { cn } from '@/lib/cn'
 
@@ -15,6 +17,7 @@ export default function Header() {
   // The menu is "open" only for the page it was opened on, so any route change
   // (link click, back/forward, footer link) closes it without an effect.
   const { pathname } = useLocation()
+  const { count } = useCart()
   const [openedOn, setOpenedOn] = useState(null)
   const open = openedOn === pathname
   const close = useCallback(() => setOpenedOn(null), [])
@@ -33,8 +36,9 @@ export default function Header() {
           ))}
         </nav>
 
-        <div className="flex items-center gap-2">
-          <WhatsAppButton size="sm" className="hidden sm:inline-flex" />
+        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+          <NavLink to={ROUTES.cart} className={(s) => cn(linkClass(s), 'px-2 whitespace-nowrap sm:px-4')}>Cart ({count})</NavLink>
+          <WhatsAppButton size="sm" className="hidden lg:inline-flex" />
           <button
             type="button"
             className="inline-flex h-11 w-11 items-center justify-center rounded-full text-ink hover:bg-cream-deep md:hidden"

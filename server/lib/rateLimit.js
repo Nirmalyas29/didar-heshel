@@ -1,6 +1,17 @@
 import { makeKey } from './keys.js'
 import { getRedis } from './redis.js'
 
+const TIMEOUT_MS = 2000
+
+/** A stalled Redis must not use up the function's whole time budget. */
+function withTimeout(promise) {
+  let timer
+  const timeout = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new Error('Rate limiter timed out')), TIMEOUT_MS)
+  })
+  return Promise.race([promise, timeout]).finally(() => clearTimeout(timer))
+}
+
 /** Best-effort client IP behind Vercel's proxy. */
 export function getClientIp(req) {
   const forwarded = req.headers?.['x-forwarded-for']
@@ -14,7 +25,7 @@ export function getClientIp(req) {
  *   const result = await rateLimit({ scope: 'login', identifier: getClientIp(req), limit: 10, windowSeconds: 60 })
  *   if (!result.allowed) return res.status(429).json({ ok: false, message: 'Too many requests' })
  *
- * Fails open by default: if Redis is unreachable the request is allowed and
+ * Fails open by default: if Redis is unreachable or slow the request is allowed and
  * `degraded: true` is returned. Pass `failOpen: false` for sensitive routes.
  */
 export async function rateLimit({ scope, identifier, limit, windowSeconds, failOpen = true }) {
@@ -28,7 +39,7 @@ export async function rateLimit({ scope, identifier, limit, windowSeconds, failO
     const pipeline = getRedis().pipeline()
     pipeline.incr(key)
     pipeline.expire(key, windowSeconds, 'NX')
-    const [count] = await pipeline.exec()
+    const [count] = await withTimeout(pipeline.exec())
 
     return { allowed: count <= limit, limit, remaining: Math.max(0, limit - count), resetSeconds, degraded: false }
   } catch (error) {
