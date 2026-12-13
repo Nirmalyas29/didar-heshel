@@ -159,3 +159,32 @@
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Cpath d='M28 8l8 20-8 20-8-20z' fill='none' stroke='%23d5a642' stroke-opacity='.25'/%3E%3Ccircle r='2' fill='%23d5a642' fill-opacity='.3'/%3E%3Ccircle cx='56' cy='56' r='2' fill='%23d5a642' fill-opacity='.3'/%3E%3Ccircle cx='56' r='2' fill='%23d5a642' fill-opacity='.3'/%3E%3Ccircle cy='56' r='2' fill='%23d5a642' fill-opacity='.3'/%3E%3C/svg%3E");
   }
 }
+
+/* "Our Story": a red-bordered sari edge (laal paar), and photographs that settle in on scroll. */
+@layer components {
+  .story-paar {
+    height: 1.25rem;
+    background: linear-gradient(
+      to bottom,
+      var(--color-terracotta) 0 55%,
+      transparent 55% 70%,
+      var(--color-terracotta) 70% 80%,
+      var(--color-mustard) 80% 100%
+    );
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .story-reveal {
+        animation: story-reveal linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 45%;
+      }
+    }
+  }
+
+  @keyframes story-reveal {
+    from { opacity: 0.35; transform: scale(0.97); }
+    to { opacity: 1; transform: scale(1); }
+  }
+}
