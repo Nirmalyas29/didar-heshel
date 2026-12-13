@@ -1,0 +1,6 @@
+export { default as Catering } from './Catering'
+export { default as Hero } from './Hero'
+export { default as Highlights } from './Highlights'
+export { default as Order } from './Order'
+export { default as Story } from './Story'
+export { default as Weekend } from './Weekend'

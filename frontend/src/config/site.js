@@ -10,6 +10,16 @@ export const SITE = {
   tagline: 'Traditional Bengali cooking, from our kitchen to your table.',
   description:
     'Didar Heshel (দিদার হেঁশেল) — a premium Bengali cloud kitchen rooted in heritage recipes.',
+  // Contact details. Leave a value empty ('') to hide it everywhere it is shown.
+  contact: {
+    whatsappNumber: '', // digits only, with country code and no "+" (e.g. 91XXXXXXXXXX)
+    whatsappMessage: "Hello Didar Heshel, I'd like to place an order.",
+    phone: '',
+    email: '',
+    address: '',
+    hours: '',
+  },
+  social: { instagram: '', facebook: '' }, // full https:// URLs
 }
 
 /** Primary navigation, shared by the header, mobile menu and footer. */

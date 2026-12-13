@@ -1,23 +1,15 @@
 import { Link } from 'react-router-dom'
+import badge from '@/assets/brand/dh-logo.webp'
 import { SITE } from '@/config/site'
 import { ROUTES } from '@/constants/routes'
 import { cn } from '@/lib/cn'
 
-/** Brand mark: a steaming handi inside a terracotta medallion. */
-export function LogoMark({ className }) {
+/** The Didar Heshel logo as a circular badge (the logo's own background colour fills the circle). */
+export function LogoMark({ className, alt = '' }) {
   return (
-    <svg viewBox="0 0 48 48" className={cn('h-10 w-10 shrink-0', className)} aria-hidden="true">
-      <circle cx="24" cy="24" r="23" className="fill-terracotta" />
-      <circle cx="24" cy="24" r="20.5" className="fill-none stroke-mustard" strokeWidth="1" />
-      <path d="M13 28c0-4 5-6 11-6s11 2 11 6c0 6-5 11-11 11S13 34 13 28Z" className="fill-cream" />
-      <rect x="19" y="19.5" width="10" height="3.5" rx="1.75" className="fill-cream" />
-      <path
-        d="M20 17c-2-2 2-3 0-6M24 17c-2-2 2-3 0-7M28 17c-2-2 2-3 0-6"
-        className="fill-none stroke-mustard"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-      />
-    </svg>
+    <span className={cn('inline-flex h-11 w-11 shrink-0 overflow-hidden rounded-full bg-[#f7d898] ring-1 ring-mustard/60', className)}>
+      <img src={badge} alt={alt} width="720" height="720" className="h-full w-full scale-95 object-cover" />
+    </span>
   )
 }
 

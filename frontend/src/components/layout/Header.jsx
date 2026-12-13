@@ -1,8 +1,7 @@
 import { useCallback, useState } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
-import { Button, Container, Logo } from '@/components/ui'
+import { Container, Logo, WhatsAppButton } from '@/components/ui'
 import { NAV_LINKS } from '@/config/site'
-import { ROUTES } from '@/constants/routes'
 import { useEscapeKey } from '@/hooks/useEscapeKey'
 import { cn } from '@/lib/cn'
 
@@ -35,9 +34,7 @@ export default function Header() {
         </nav>
 
         <div className="flex items-center gap-2">
-          <Button to={ROUTES.menu} size="sm" className="hidden sm:inline-flex">
-            View Menu
-          </Button>
+          <WhatsAppButton size="sm" className="hidden sm:inline-flex" />
           <button
             type="button"
             className="inline-flex h-11 w-11 items-center justify-center rounded-full text-ink hover:bg-cream-deep md:hidden"
@@ -61,9 +58,7 @@ export default function Header() {
                 {link.label}
               </NavLink>
             ))}
-            <Button to={ROUTES.menu} onClick={close} className="mt-3">
-              View Menu
-            </Button>
+            <WhatsAppButton onClick={close} className="mt-3" />
           </Container>
         </nav>
       )}

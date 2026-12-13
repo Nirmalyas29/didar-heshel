@@ -1,5 +1,16 @@
-import { PagePlaceholder } from '@/components/common'
+import { Seo } from '@/components/common'
+import { Catering, Hero, Highlights, Order, Story, Weekend } from '@/components/home'
 
 export function Component() {
-  return <PagePlaceholder title="Home" titleBn="স্বাগতম" />
+  return (
+    <>
+      <Seo />
+      <Hero />
+      <Highlights />
+      <Weekend />
+      <Story />
+      <Catering />
+      <Order />
+    </>
+  )
 }

@@ -11,6 +11,7 @@ const variants = {
   accent: 'bg-accent text-cocoa hover:bg-mustard-dark',
   outline: 'border border-primary text-primary hover:bg-primary hover:text-cream',
   ghost: 'text-ink hover:bg-cream-deep',
+  outlineLight: 'border border-cream/60 text-cream hover:bg-cream hover:text-cocoa',
 }
 
 const sizes = {
