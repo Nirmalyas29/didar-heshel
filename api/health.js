@@ -3,41 +3,6 @@ import { getRedis, redisConfigStatus } from '../server/lib/redis.js'
 const SERVICE = 'didar-heshel-api'
 const PING_TIMEOUT_MS = 4000
 
-// Names only (never values) of the Redis variables this deployment can see.
-// Temporary diagnostic for the "not-configured" response.
-const REDIS_ENV_CANDIDATES = [
-  'UPSTASH_REDIS_REST_URL',
-  'UPSTASH_REDIS_REST_TOKEN',
-  'UPSTASH_REDIS_URL',
-  'UPSTASH_REDIS_TOKEN',
-  'KV_REST_API_URL',
-  'KV_REST_API_TOKEN',
-  'KV_URL',
-  'REDIS_URL',
-  'REDIS_TOKEN',
-  'STORAGE_URL',
-  'STORAGE_TOKEN',
-]
-
-// Shape of REDIS_URL only — never the URL or its password.
-function redisUrlHint() {
-  const raw = (process.env.REDIS_URL || '').trim()
-  if (!raw) return null
-  try {
-    const parsed = new URL(raw)
-    const labels = parsed.hostname.split('.')
-    return {
-      scheme: parsed.protocol.replace(':', ''),
-      hostSuffix: labels.slice(-2).join('.'),
-      upstashHost: /\.upstash\.io$/i.test(parsed.hostname),
-      hasPassword: Boolean(parsed.password),
-      passwordLength: (parsed.password || '').length,
-    }
-  } catch {
-    return { scheme: 'unparseable' }
-  }
-}
-
 function withTimeout(promise, ms) {
   let timer
   const timeout = new Promise((_, reject) => {
@@ -48,7 +13,7 @@ function withTimeout(promise, ms) {
 
 /**
  * GET /api/health
- * 200 when the API is up and Upstash Redis answers PING, otherwise 503.
+ * 200 when the API is up and Redis answers PING, otherwise 503.
  * Never returns credentials or raw error details.
  */
 export default async function handler(req, res) {
@@ -67,7 +32,6 @@ export default async function handler(req, res) {
       ok: false,
       ...base,
       redis: configStatus,
-      redisEnvNames: REDIS_ENV_CANDIDATES.filter((name) => Boolean(process.env[name])),
       message:
         configStatus === 'invalid-config'
           ? 'UPSTASH_REDIS_REST_URL must be the https:// REST URL from the Upstash console.'
@@ -88,9 +52,7 @@ export default async function handler(req, res) {
       ok: false,
       ...base,
       redis: 'connection-failed',
-      redisEnvNames: REDIS_ENV_CANDIDATES.filter((name) => Boolean(process.env[name])),
-      redisUrlHint: redisUrlHint(),
-      message: 'Could not reach Upstash Redis. Check the credentials and that the database is active.',
+      message: 'Could not reach Redis. Check the credentials and that the database is active.',
     })
   }
 }
