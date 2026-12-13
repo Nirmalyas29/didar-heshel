@@ -2,12 +2,31 @@ import pg from 'pg'
 
 let pool
 
-export const dbConfigured = () => Boolean(process.env.DATABASE_URL?.trim())
+/*
+ * The pooled connection string, under any of the names Postgres integrations
+ * use on Vercel (Vercel Postgres → POSTGRES_URL, Neon → DATABASE_URL,
+ * Prisma → POSTGRES_PRISMA_URL). Direct/non-pooling URLs are ignored on
+ * purpose: serverless functions must not open direct connections.
+ */
+const URL_NAMES = ['DATABASE_URL', 'POSTGRES_URL', 'POSTGRES_PRISMA_URL']
+
+export function dbUrl() {
+  for (const name of URL_NAMES) {
+    const value = process.env[name]?.trim()
+    if (value) return value
+  }
+  return ''
+}
+
+/** Names (never values) of the database variables this deployment can see. */
+export const dbEnvNames = () => URL_NAMES.filter((name) => Boolean(process.env[name]?.trim()))
+
+export const dbConfigured = () => Boolean(dbUrl())
 
 /** Small pool reused across warm invocations. Use your provider's pooled connection string on Vercel. */
 function getPool() {
   if (!pool) {
-    pool = new pg.Pool({ connectionString: process.env.DATABASE_URL.trim(), max: 3, connectionTimeoutMillis: 4000, query_timeout: 6000 })
+    pool = new pg.Pool({ connectionString: dbUrl(), max: 3, connectionTimeoutMillis: 4000, query_timeout: 6000 })
     pool.on('error', (e) => console.error('[db] idle client error:', e.code ?? e.name))
   }
   return pool

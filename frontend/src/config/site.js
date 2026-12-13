@@ -14,7 +14,7 @@ export const SITE = {
     'Didar Heshel (দিদার হেঁশেল) — a premium Bengali cloud kitchen rooted in heritage recipes.',
   // Contact details and social links. While a value is empty (''), the footer shows "To be added".
   contact: {
-    whatsappNumber: '', // digits only, with country code and no "+" (e.g. 91XXXXXXXXXX)
+    whatsappNumber: '918777034716', // digits only, with country code and no "+" (e.g. 91XXXXXXXXXX)
     whatsappMessage: "Hello Didar Heshel, I'd like to place an order.",
     phone: '',
     email: '',
