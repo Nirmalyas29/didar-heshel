@@ -21,26 +21,14 @@ export function dbUrl() {
 /** Names (never values) of the database variables this deployment can see. */
 export const dbEnvNames = () => URL_NAMES.filter((name) => Boolean(process.env[name]?.trim()))
 
-// Temporary: every variable name that could hold a database URL, so the 503
-// response can reveal a database added under an unexpected name. Values are
-// never returned.
-const ALL_CANDIDATES = [
-  ...URL_NAMES,
-  'POSTGRES_URL_NON_POOLING',
-  'POSTGRES_HOST',
-  'POSTGRES_DATABASE',
-  'PG_URL',
-  'PGHOST',
-  'PGDATABASE',
-  'NEON_DATABASE_URL',
-  'SUPABASE_DB_URL',
-  'SUPABASE_URL',
-  'DB_URL',
-  'PRISMA_DATABASE_URL',
-  'STORAGE_POSTGRES_URL',
-  'STORAGE_URL',
-]
-export const dbEnvCandidates = () => ALL_CANDIDATES.filter((name) => Boolean(process.env[name]?.trim()))
+// Temporary: names (never values) of every environment variable that could
+// belong to a database integration, so the 503 response reveals what the
+// deployment can actually see.
+const DB_NAME_PATTERN = /^(POSTGRES|DATABASE|SUPABASE|NEON|PG|DB_|REDIS|KV_|STORAGE)/i
+export const dbEnvCandidates = () =>
+  Object.keys(process.env)
+    .filter((name) => DB_NAME_PATTERN.test(name) && !/^(VERCEL|AWS|NODE|npm_)/.test(name))
+    .sort()
 
 export const dbConfigured = () => Boolean(dbUrl())
 
