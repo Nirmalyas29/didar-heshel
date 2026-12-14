@@ -9,8 +9,8 @@
 const HEIC_SCRIPT = 'https://cdn.jsdelivr.net/npm/heic-to@1.6.7/dist/iife/heic-to.js'
 const WEBP_ENCODER = 'https://cdn.jsdelivr.net/npm/@jsquash/webp@1.5.0/codec/enc/webp_enc.js'
 
-const TARGET_BYTES = 150 * 1024
-const MAX_INPUT_BYTES = 40 * 1024 * 1024
+const TARGET_BYTES = 300 * 1024
+const MAX_INPUT_BYTES = 5 * 1024 * 1024
 const QUALITIES = [82, 72, 62, 52]
 
 function loadImage(blob) {
@@ -82,7 +82,7 @@ async function encode(canvas, quality) {
 
 /** @returns {Promise<{ blob: Blob, width: number, height: number }>} centre-cropped to width:height, never enlarged. */
 export async function imageToWebp(file, [width, height]) {
-  if (file.size > MAX_INPUT_BYTES) throw new Error('That file is larger than 40 MB.')
+  if (file.size > MAX_INPUT_BYTES) throw new Error('That file is larger than 5 MB.')
   const { img, release } = await open(file)
   try {
     // An SVG may not declare a size of its own.
