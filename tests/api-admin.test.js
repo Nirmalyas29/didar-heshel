@@ -62,10 +62,18 @@ describe('admin sign-in', () => {
     assert.equal((await login('test-only-password')).statusCode, 503)
   })
 
-  it('refuses weak configuration', async () => {
+  it('accepts whatever password the owner set, but never an empty one', async () => {
     process.env.ADMIN_PASSWORD = 'short'
+    assert.equal((await login('short')).statusCode, 200)
+
+    delete process.env.ADMIN_PASSWORD
     assert.equal((await login('short')).statusCode, 503)
     assert.equal((await call(adminOrders)).statusCode, 401)
+
+    process.env.ADMIN_PASSWORD = 'test-only-password'
+    process.env.ADMIN_SESSION_SECRET = 'too-short'
+    assert.equal((await login('test-only-password')).statusCode, 503)
+    process.env.ADMIN_SESSION_SECRET = 'test-only-session-secret-0123456789abcdef'
   })
 
   it('reports session state and clears the cookie on sign-out', async () => {

@@ -8,7 +8,7 @@ export default async function handler(req, res) {
     res.setHeader('Set-Cookie', clearCookie())
     return send(res, 200, { ok: true })
   }
-  if (!authConfigured()) return send(res, 503, { message: 'Admin sign-in is not set up. Set ADMIN_PASSWORD (12+ characters) and ADMIN_SESSION_SECRET (32+).' })
+  if (!authConfigured()) return send(res, 503, { message: 'Admin sign-in is not set up. Set ADMIN_PASSWORD and ADMIN_SESSION_SECRET (32+ characters).' })
   if (req.method === 'GET') return send(res, isAdmin(req) ? 200 : 401, { ok: isAdmin(req) })
   if (req.method !== 'POST') return send(res, 405, { message: 'Method not allowed' })
 
