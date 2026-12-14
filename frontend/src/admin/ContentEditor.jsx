@@ -1,5 +1,6 @@
 import { createContext, useContext, useState } from 'react'
 import ImageField from '@/admin/ImageField'
+import { deleteImages, imageIds } from '@/admin/imageApi'
 import { Button } from '@/components/ui'
 import { apiClient } from '@/services'
 
@@ -43,11 +44,11 @@ const setAt = (source, path, value) => {
   return copy
 }
 
-// Lets a photo upload lock the form, so nothing moves while it is in progress.
-const BusyContext = createContext(() => {})
+// Lets a photo upload lock the form while it runs, and lets the editor remember what was uploaded.
+const EditorContext = createContext({ setBusy: () => {}, track: () => {} })
 
 function Field({ node, path, value, onChange }) {
-  const onBusy = useContext(BusyContext)
+  const { setBusy, track } = useContext(EditorContext)
   const label = node.label ?? path[path.length - 1]
   const id = `f-${path.join('-')}`
   switch (node.type) {
@@ -67,7 +68,7 @@ function Field({ node, path, value, onChange }) {
       )
     case 'url':
       if (node.size) {
-        return <ImageField id={id} label={label} value={value} size={node.sizeAt?.[path.at(-2)] ?? node.size} maxLength={node.max} onChange={onChange} onBusy={onBusy} className={box} />
+        return <ImageField id={id} label={label} value={value} size={node.sizeAt?.[path.at(-2)] ?? node.size} maxLength={node.max} onChange={onChange} onBusy={setBusy} onUploaded={track} className={box} />
       }
       return (
         <label className="block">
@@ -206,6 +207,8 @@ export default function ContentEditor({ section, value, customized, onSaved, onR
   const [note, setNote] = useState('')
   const [saving, setSaving] = useState(false)
   const [uploading, setUploading] = useState(false)
+  const [uploaded] = useState(() => new Set()) // photos uploaded in this editing session, saved or not
+  const [editor] = useState(() => ({ setBusy: setUploading, track: (url) => imageIds(url).forEach((id) => uploaded.add(id)) }))
 
   const save = async () => {
     setError('')
@@ -213,6 +216,11 @@ export default function ContentEditor({ section, value, customized, onSaved, onR
     setSaving(true)
     try {
       const data = await apiClient.put('/admin-content', { key: section.key, value: draft })
+      // Photos that were replaced, removed or uploaded but never used are now garbage. The server keeps any still in use.
+      const kept = imageIds(data.value)
+      const stale = [...imageIds(value), ...uploaded].filter((id) => !kept.has(id))
+      uploaded.clear()
+      if (stale.length) deleteImages(new Set(stale))
       onSaved(data.value)
       setDraft(structuredClone(data.value))
       setNote('Saved. The live site shows this immediately.')
@@ -229,6 +237,8 @@ export default function ContentEditor({ section, value, customized, onSaved, onR
     setSaving(true)
     try {
       await apiClient.delete(`/admin-content?key=${encodeURIComponent(section.key)}`)
+      deleteImages(new Set([...imageIds(value), ...uploaded]))
+      uploaded.clear()
       onReset()
     } catch (e) {
       setError(e.message)
@@ -252,13 +262,13 @@ export default function ContentEditor({ section, value, customized, onSaved, onR
           save()
         }}
       >
-        <BusyContext value={setUploading}>
+        <EditorContext value={editor}>
           <fieldset disabled={uploading} className="min-w-0 space-y-5">
             {Object.entries(section.fields).map(([key, node]) => (
               <Field key={key} node={node} path={[key]} value={draft?.[key]} onChange={(next) => setDraft((current) => setAt(current, [key], next))} />
             ))}
           </fieldset>
-        </BusyContext>
+        </EditorContext>
         <div className="flex flex-wrap items-center gap-3">
           <Button type="submit" disabled={saving || uploading}>
             {saving ? 'Saving…' : 'Save'}
