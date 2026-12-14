@@ -7,7 +7,7 @@
  *
  * Field types
  *   text     single line            long   multi-line (keeps line breaks)
- *   url      '/images/x.jpg' or https://…  ('' allowed, meaning "not set")
+ *   url      '/images/x.jpg' or https://…  ('' allowed, meaning "not set"); with `size` it is a photo upload
  *   id       stable slug: a-z, 0-9 and dashes
  *   money    number of rupees, or null
  *   bool     true / false
@@ -26,7 +26,11 @@ const AVAILABILITY = ['available', 'limited', 'soldOut', 'tbc']
 
 const text = (label, max, extra = {}) => ({ type: 'text', label, max, ...extra })
 const long = (label, max, extra = {}) => ({ type: 'long', label, max, ...extra })
-const image = (label) => ({ type: 'url', label, max: 400 })
+// Upload sizes, in pixels, matching the shape of the space on the page.
+const TALL = [960, 1200] // 4:5
+const WIDE = [960, 720] // 4:3
+const SQUARE = [800, 800]
+const image = (label, size, sizeAt) => ({ type: 'url', label, max: 400, size, sizeAt })
 
 const photo = {
   type: 'group',
@@ -51,7 +55,7 @@ export const SECTIONS = [
           eyebrow: text('Small Bengali line above the title', 60),
           title: text('Headline', 120),
           text: text('Line under the headline', 300),
-          image: image('Background photo'),
+          image: image('Background photo', TALL),
         },
       },
       highlights: {
@@ -68,7 +72,7 @@ export const SECTIONS = [
             of: {
               title: text('Dish name', 80),
               text: long('Description', 240),
-              image: image('Photo'),
+              image: image('Photo', TALL),
               motif: { type: 'enum', label: 'Placeholder motif', values: MOTIFS },
               tone: { type: 'enum', label: 'Placeholder colour', values: TONES },
             },
@@ -91,7 +95,7 @@ export const SECTIONS = [
               title: text('Dish name', 80),
               text: long('Description', 240),
               price: { type: 'money', label: 'Price (₹)', nullable: true },
-              image: image('Photo'),
+              image: image('Photo', SQUARE),
               motif: { type: 'enum', label: 'Placeholder motif', values: MOTIFS },
             },
           },
@@ -103,7 +107,7 @@ export const SECTIONS = [
         of: {
           eyebrow: text('Small Bengali line above the heading', 60),
           title: text('Heading', 120),
-          image: image('Photo'),
+          image: image('Photo', TALL),
           paragraphs: { type: 'list', label: 'Paragraph', of: 'long', max: 6, itemMax: 600 },
         },
       },
@@ -169,7 +173,7 @@ export const SECTIONS = [
           description: long('Description', 240),
           price: { type: 'money', label: 'Price (₹)', nullable: true },
           availability: { type: 'enum', label: 'Availability', values: AVAILABILITY },
-          image: image('Photo'),
+          image: image('Photo', WIDE),
           weekendSpecial: { type: 'bool', label: 'Also show in the weekend specials' },
           sample: { type: 'bool', label: 'Still placeholder text' },
         },
@@ -191,7 +195,7 @@ export const SECTIONS = [
           lede: long('Standfirst', 300),
           intro: long('Introduction', 900, { nullable: true }),
           introPrompt: text('Prompt shown while the introduction is empty', 200),
-          portrait: { type: 'group', label: 'Portrait', of: { src: image('Photo'), ...photo.of } },
+          portrait: { type: 'group', label: 'Portrait', of: { src: image('Photo', TALL), ...photo.of } },
         },
       },
       hands: {
@@ -207,7 +211,7 @@ export const SECTIONS = [
             type: 'objects',
             label: 'Photo',
             max: 4,
-            of: { src: image('Photo'), ...photo.of },
+            of: { src: image('Photo', SQUARE, { 1: TALL }), ...photo.of }, // the middle photo is an arch
           },
         },
       },
@@ -227,7 +231,7 @@ export const SECTIONS = [
               en: text('English name', 60),
               about: long('What it is', 400),
               note: long('How she uses it', 600, { nullable: true }),
-              photo: { type: 'group', label: 'Photo', of: { src: image('Photo'), ...photo.of } },
+              photo: { type: 'group', label: 'Photo', of: { src: image('Photo', SQUARE), ...photo.of } },
             },
           },
         },
@@ -250,7 +254,7 @@ export const SECTIONS = [
               id: { type: 'id', label: 'Short id', max: 24 },
               title: text('Dish name', 80, { nullable: true }),
               note: long("Her words about it", 900, { nullable: true }),
-              photo: { type: 'group', label: 'Photo', of: { src: image('Photo'), ...photo.of } },
+              photo: { type: 'group', label: 'Photo', of: { src: image('Photo', WIDE), ...photo.of } },
             },
           },
         },
@@ -281,7 +285,7 @@ export const SECTIONS = [
           title: text('Heading', 120),
           prompt: text('Prompt shown while empty', 300),
           paragraphs: { type: 'list', label: 'Paragraph', of: 'long', max: 8, itemMax: 900, nullable: true },
-          photo: { type: 'group', label: 'Photo', of: { src: image('Photo'), ...photo.of } },
+          photo: { type: 'group', label: 'Photo', of: { src: image('Photo', TALL), ...photo.of } },
         },
       },
       meal: {
