@@ -119,7 +119,7 @@ Then click **Deploy**.
 Open `https://YOUR-DOMAIN/admin` and sign in with `ADMIN_ID` and `ADMIN_PASSWORD`.
 
 - **Orders** — search by name, phone number or order ID; filter by status and by the day the order was placed (India time). The list shows 50 per page and does not refresh on its own: press **Refresh**. Every change asks first and is recorded in the order's history.
-- **Homepage, Menu, Our story, Contact page, Contact & footer** — every piece of text on the site, plus dish names, descriptions, prices and availability, contact details and the WhatsApp number. Saving updates the live site within about half a minute. Photographs are set by pasting a URL (for example `/images/photo.jpg` for a file added to `frontend/public/images`).
+- **Homepage, Menu, Our story, Contact page, Contact & footer** — every piece of text on the site, including the small Bengali line above each heading, plus dish names, descriptions, prices and availability, contact details and the WhatsApp number. Saving updates the live site within about half a minute. Photographs are set by pasting a URL (for example `/images/photo.jpg` for a file added to `frontend/public/images`).
 - **Security** — change the password. Forgot it? Sign out, choose **Forgot password?**, and enter `ADMIN_RECOVERY_CODE`.
 - Prices and availability saved under **Menu** are the ones the ordering system charges and accepts.
 - A session lasts 8 hours in an `HttpOnly`, `Secure`, `SameSite=Strict` cookie. Five sign-in attempts per IP address per 5 minutes, successful ones included.

@@ -1,12 +1,12 @@
 import { Seo } from '@/components/common'
 import Frame from '@/components/story/Frame'
 import Pending from '@/components/story/Pending'
-import { Button, Container, Ornament, Section, SectionHeading, WhatsAppButton } from '@/components/ui'
+import { Button, Container, Icon, Ornament, Section, SectionHeading, WhatsAppButton } from '@/components/ui'
 import { ROUTES } from '@/constants/routes'
 import { STORY } from '@/content/story'
 
 const after = (ms) => ({ animationDelay: `${ms}ms` })
-const h2 = 'text-4xl font-semibold sm:text-5xl'
+const h2 = 'text-[2.5rem] leading-[1.08] font-medium sm:text-5xl lg:text-[3.5rem]'
 
 export function Component() {
   const { name, hero, hands, traditions, recipes, philosophy, message, meal, closing } = STORY
@@ -21,17 +21,20 @@ export function Component() {
         <Container className="grid items-center gap-10 py-12 sm:py-16 lg:grid-cols-[1.05fr_0.95fr] lg:gap-20 lg:py-20">
           <div className="text-center lg:text-left">
             <p lang="bn" className="animate-fade-up font-bengali text-2xl text-primary sm:text-3xl">{hero.titleBn}</p>
-            <h1 className="animate-fade-up mt-4 text-5xl leading-[1.08] font-semibold sm:text-6xl lg:text-7xl" style={after(120)}>
+            <h1 className="animate-fade-up mt-4 text-[3rem] leading-[1.02] font-medium sm:text-7xl lg:text-[5rem]" style={after(120)}>
               {hero.title}
             </h1>
-            <p className="animate-fade-up mx-auto mt-7 max-w-lg font-display text-2xl leading-relaxed sm:text-3xl lg:mx-0" style={after(240)}>
+            <p className="animate-fade-up mx-auto mt-7 max-w-lg font-display text-2xl leading-snug text-cocoa-400 italic sm:text-[1.9rem] lg:mx-0" style={after(240)}>
               {hero.lede}
             </p>
             <Pending text={hero.intro} prompt={hero.introPrompt} className="mx-auto mt-6 max-w-lg lg:mx-0" />
           </div>
           <figure className="mx-auto w-full max-w-md lg:max-w-lg">
-            <Frame {...hero.portrait} priority shape="aspect-[4/5] rounded-t-full" />
-            <figcaption className="mt-4 text-center font-display text-2xl font-semibold">{herName}</figcaption>
+            <div className="relative pr-5 pb-5">
+              <div aria-hidden="true" className="arch-outline absolute top-5 right-0 bottom-0 left-5" />
+              <Frame {...hero.portrait} priority shape="relative aspect-[4/5] rounded-t-full" />
+            </div>
+            <figcaption className="mt-8 text-center font-display text-2xl font-medium">{herName}</figcaption>
           </figure>
         </Container>
         <div aria-hidden="true" className="story-paar" />
@@ -39,7 +42,7 @@ export function Component() {
 
       {/* Hands */}
       <Section tone="sand" aria-label={hands.title}>
-        <SectionHeading title={hands.title} subtitle={hands.intro} />
+        <SectionHeading eyebrow={hands.eyebrow} title={hands.title} subtitle={hands.intro} />
         <Pending text={hands.text} prompt={hands.prompt} className="mx-auto mt-6 max-w-2xl text-center" />
         <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-[1fr_1.3fr_1fr] lg:items-center">
           {hands.photos.map((photo, i) => (
@@ -65,7 +68,7 @@ export function Component() {
               <Frame {...item.photo} shape="aspect-square rounded-t-full" />
               <h3 className="mt-5">
                 <span lang="bn" className="block font-bengali text-3xl text-mustard-300">{item.bn}</span>
-                <span className="block text-2xl font-semibold">{item.en}</span>
+                <span className="block text-2xl font-medium">{item.en}</span>
               </h3>
               <p className="mt-2 text-cream/80">{item.about}</p>
               <Pending text={item.note} prompt={traditions.notePrompt} className="mt-4" />
@@ -76,13 +79,13 @@ export function Component() {
 
       {/* Recipes */}
       <Section aria-label={recipes.title}>
-        <SectionHeading title={recipes.title} subtitle={recipes.intro} />
+        <SectionHeading eyebrow={recipes.eyebrow} title={recipes.title} subtitle={recipes.intro} />
         <ul className="mt-12 grid gap-8 lg:grid-cols-3">
           {recipes.items.map((r) => (
             <li key={r.id} className="grid content-start gap-5 rounded-card bg-cream-light p-4 shadow-soft ring-1 ring-mustard/25 sm:grid-cols-2 sm:items-center lg:grid-cols-1 lg:items-start">
               <Frame {...r.photo} shape="aspect-[4/3] rounded-2xl" />
               <div className="px-1 pb-2">
-                {r.title ? <h3 className="text-2xl font-semibold">{r.title}</h3> : <Pending prompt={recipes.titlePrompt} />}
+                {r.title ? <h3 className="text-2xl font-medium">{r.title}</h3> : <Pending prompt={recipes.titlePrompt} />}
                 <Pending text={r.note} prompt={recipes.notePrompt} className="mt-3" />
               </div>
             </li>
@@ -102,7 +105,7 @@ export function Component() {
         <ul className="mt-12 grid gap-8 md:grid-cols-3">
           {philosophy.questions.map((q) => (
             <li key={q.heading} className="border-t-4 border-double border-primary/60 pt-5 text-center">
-              <h3 className="text-2xl font-semibold">{q.heading}</h3>
+              <h3 className="text-2xl font-medium">{q.heading}</h3>
               <Pending text={q.text} prompt={q.prompt} className="mt-3" />
             </li>
           ))}
@@ -121,7 +124,7 @@ export function Component() {
                 ? message.paragraphs.map((p, i) => <p key={i}>{p}</p>)
                 : <Pending prompt={message.prompt} />}
             </div>
-            <p className="mt-8 text-right font-display text-2xl font-semibold text-primary">{herName}</p>
+            <p className="rule-double mt-8 pt-4 text-right font-display text-2xl font-medium text-primary italic">{herName}</p>
           </div>
         </div>
       </Section>
@@ -129,7 +132,7 @@ export function Component() {
       {/* Supporting context */}
       <Section tone="sand" aria-labelledby="meal-heading" className="py-12 sm:py-14 lg:py-16">
         <div className="mx-auto max-w-2xl text-center">
-          <h2 id="meal-heading" className="text-3xl font-semibold sm:text-4xl">{meal.title}</h2>
+          <h2 id="meal-heading" className="text-3xl font-medium sm:text-4xl">{meal.title}</h2>
           <p className="mt-4 text-cocoa-400">{meal.intro}</p>
         </div>
         <ol className="mt-8 grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -137,7 +140,7 @@ export function Component() {
             <li key={c.en} className="border-l-2 border-mustard/60 pl-4">
               <h3 className="flex flex-wrap items-baseline gap-x-3">
                 <span lang="bn" className="font-bengali text-2xl text-primary">{c.bn}</span>
-                <span className="text-xl font-semibold">{c.en}</span>
+                <span className="text-xl font-medium">{c.en}</span>
               </h3>
               <p className="mt-1 text-base">{c.about}</p>
               {c.family && <p className="mt-2 text-primary">{c.family}</p>}
@@ -152,7 +155,7 @@ export function Component() {
         <h2 className={`mt-3 ${h2}`}>{closing.title}</h2>
         <p className="mt-4 text-lg text-cream/90">{closing.text}</p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
-          <Button to={ROUTES.menu} size="lg" variant="accent">Explore the menu</Button>
+          <Button to={ROUTES.menu} size="lg" variant="accent">Explore the menu <Icon name="arrow" className="h-4 w-4" /></Button>
           <WhatsAppButton size="lg" variant="outlineLight" />
         </div>
       </Section>

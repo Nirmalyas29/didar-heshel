@@ -13,6 +13,7 @@ export const HOME = {
     image: null,
   },
   highlights: {
+    eyebrow: 'আমাদের হেঁশেল থেকে',
     title: 'From our kitchen',
     text: 'A few dishes we love to cook.',
     items: [
@@ -22,6 +23,7 @@ export const HOME = {
     ],
   },
   weekend: {
+    eyebrow: 'সপ্তাহান্তের বিশেষ',
     title: 'This weekend’s special',
     text: 'A preview of what’s on the table this weekend.',
     note: null,
@@ -32,6 +34,7 @@ export const HOME = {
     ],
   },
   story: {
+    eyebrow: 'আমাদের গল্প',
     title: 'A table laid for Sunday',
     image: null,
     paragraphs: [
@@ -40,6 +43,7 @@ export const HOME = {
     ],
   },
   catering: {
+    eyebrow: 'অনুষ্ঠানের রান্না',
     title: 'Cooking for a celebration?',
     text: 'Tell us about your occasion on WhatsApp.',
     cta: 'Enquire about catering',

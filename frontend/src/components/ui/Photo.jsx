@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { cn } from '@/lib/cn'
 
 const tones = {
@@ -42,19 +43,28 @@ const MOTIFS = {
 
 /**
  * An image slot. Give it `src` (e.g. '/images/dish.jpg' from frontend/public/images) to show a photo;
- * without `src` it shows a decorative placeholder, so the page never looks broken.
+ * without `src`, or if the file fails to load, it shows a decorative placeholder so the page never looks broken.
  */
 export default function Photo({ src, alt = '', motif = 'handi', tone = 'terracotta', priority = false, className }) {
-  if (src) {
+  // Remember which URL failed, so a corrected URL (e.g. edited in the admin) is tried again.
+  const [failed, setFailed] = useState(null)
+  if (src && failed !== src) {
     return (
-      <img src={src} alt={alt} loading={priority ? 'eager' : 'lazy'} decoding="async" className={cn('h-full w-full object-cover', className)} />
+      <img
+        src={src}
+        alt={alt}
+        loading={priority ? 'eager' : 'lazy'}
+        decoding="async"
+        onError={() => setFailed(src)}
+        className={cn('h-full w-full object-cover', className)}
+      />
     )
   }
   return (
     <div aria-hidden="true" className={cn('bg-alpona relative flex h-full w-full items-center justify-center', tones[tone], className)}>
       <svg viewBox="0 0 120 120" className="w-1/2 max-w-44">{MOTIFS[motif]}</svg>
       {import.meta.env.DEV && (
-        <span className="absolute bottom-2 left-1/2 -translate-x-1/2 rounded-full bg-cocoa/70 px-3 py-0.5 text-xs whitespace-nowrap text-cream">
+        <span className="absolute bottom-2 left-1/2 -translate-x-1/2 rounded-sm bg-cocoa/70 px-3 py-0.5 text-xs whitespace-nowrap text-cream">
           Photo placeholder
         </span>
       )}

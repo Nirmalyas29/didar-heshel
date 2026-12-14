@@ -20,6 +20,8 @@ export const MENU = {
   meta: {
     isSample: true,
     currencySymbol: '₹', // only used once a dish has a price
+    eyebrow: 'আমাদের মেনু', // small Bengali line above the /menu heading
+    weekendEyebrow: 'সপ্তাহান্তের বিশেষ', // the weekend band on the menu page
   },
   categories: [
     { id: 'rice', name: 'Rice & Thalis', nameBn: 'ভাত ও থালি', motif: 'bowl', tone: 'mustard' },

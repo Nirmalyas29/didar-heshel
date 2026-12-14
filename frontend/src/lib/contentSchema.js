@@ -58,6 +58,7 @@ export const SECTIONS = [
         type: 'group',
         label: 'From our kitchen',
         of: {
+          eyebrow: text('Small Bengali line above the heading', 60),
           title: text('Heading', 120),
           text: text('Intro line', 300),
           items: {
@@ -78,6 +79,7 @@ export const SECTIONS = [
         type: 'group',
         label: 'This weekend',
         of: {
+          eyebrow: text('Small Bengali line above the heading', 60),
           title: text('Heading', 120),
           text: text('Intro line', 300),
           note: text('Small note (optional)', 200, { nullable: true }),
@@ -99,6 +101,7 @@ export const SECTIONS = [
         type: 'group',
         label: 'Story teaser',
         of: {
+          eyebrow: text('Small Bengali line above the heading', 60),
           title: text('Heading', 120),
           image: image('Photo'),
           paragraphs: { type: 'list', label: 'Paragraph', of: 'long', max: 6, itemMax: 600 },
@@ -108,6 +111,7 @@ export const SECTIONS = [
         type: 'group',
         label: 'Catering invitation',
         of: {
+          eyebrow: text('Small Bengali line above the heading', 60),
           title: text('Heading', 120),
           text: text('Line under the heading', 300),
           cta: text('Button label', 60),
@@ -134,6 +138,8 @@ export const SECTIONS = [
         label: 'Menu settings',
         of: {
           currencySymbol: text('Currency symbol', 4),
+          eyebrow: text('Small Bengali line above the "Menu" heading', 60),
+          weekendEyebrow: text('Bengali line on the weekend band in the menu', 60),
           isSample: { type: 'bool', label: 'Show the "sample menu" banner' },
         },
       },
@@ -192,6 +198,7 @@ export const SECTIONS = [
         type: 'group',
         label: 'Her hands',
         of: {
+          eyebrow: text('Small Bengali line above the heading', 60),
           title: text('Heading', 120),
           intro: long('Intro line', 400),
           text: long('Her words about her hands', 900, { nullable: true }),
@@ -229,6 +236,7 @@ export const SECTIONS = [
         type: 'group',
         label: 'Family recipes',
         of: {
+          eyebrow: text('Small Bengali line above the heading', 60),
           title: text('Heading', 120),
           intro: long('Intro line', 400),
           titlePrompt: text('Prompt shown while a dish name is empty', 120),
@@ -343,16 +351,31 @@ export const SECTIONS = [
       food: {
         type: 'group',
         label: 'Food enquiries',
-        of: { title: text('Heading', 120), text: long('Intro line', 300), cta: text('Button label', 60), message: long('WhatsApp message', 300) },
+        of: {
+          eyebrow: text('Small Bengali line above the heading', 60),
+          title: text('Heading', 120),
+          text: long('Intro line', 300),
+          cta: text('Button label', 60),
+          message: long('WhatsApp message', 300),
+        },
       },
       catering: {
         type: 'group',
         label: 'Occasion catering',
         of: {
+          eyebrow: text('Small Bengali line above the heading', 60),
           title: text('Heading', 120),
           text: long('Intro line', 300),
           confirm: long('Note under the form', 400),
           message: long('WhatsApp message', 300),
+        },
+      },
+      faqHeading: {
+        type: 'group',
+        label: 'Questions heading',
+        of: {
+          eyebrow: text('Small Bengali line', 60),
+          title: text('Heading', 120),
         },
       },
       occasions: {

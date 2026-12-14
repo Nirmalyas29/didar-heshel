@@ -2,8 +2,8 @@ import { cn } from '@/lib/cn'
 
 const widths = {
   narrow: 'max-w-3xl',
-  default: 'max-w-6xl',
-  wide: 'max-w-7xl',
+  default: 'max-w-7xl',
+  wide: 'max-w-[88rem]',
 }
 
 /** Centres content and applies the site's responsive gutters. */

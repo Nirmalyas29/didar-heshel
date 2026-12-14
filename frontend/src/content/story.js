@@ -20,6 +20,7 @@ export const STORY = {
   },
 
   hands: {
+    eyebrow: 'তাঁর হাত',
     title: 'Her hands',
     intro: 'Much of home cooking is in the hands: cleaning, cutting, grinding, stirring, serving.',
     text: null,
@@ -44,6 +45,7 @@ export const STORY = {
   },
 
   recipes: {
+    eyebrow: 'পারিবারিক রান্না',
     title: 'Family recipes',
     intro: 'Three places for dishes from her kitchen, each with her own words about it.',
     items: [1, 2, 3].map((n) => ({

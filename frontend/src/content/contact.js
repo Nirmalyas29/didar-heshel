@@ -10,12 +10,14 @@ export const CONTACT = {
     text: 'A meal for your own table, or food for a day you are celebrating: tell us which, and we will talk it through.',
   },
   food: {
+    eyebrow: 'প্রশ্ন ও অর্ডার',
     title: 'Food enquiries',
     text: 'Ask about a dish, check what is available, or talk about an order.',
     cta: 'Ask on WhatsApp',
     message: "Hello Didar Heshel, I have a question about your food.",
   },
   catering: {
+    eyebrow: 'অনুষ্ঠান',
     title: 'Occasion catering',
     text: 'Tell us about the day, the people and the place.',
     confirm: 'Sending an enquiry does not make a booking. Menu, price, delivery and availability will be confirmed with you personally.',
@@ -28,6 +30,10 @@ export const CONTACT = {
     { id: 'puja', label: 'Puja celebration', bn: 'পুজো' },
     { id: 'other', label: 'Other occasion', bn: 'অন্যান্য' },
   ],
+  faqHeading: {
+    eyebrow: 'প্রশ্নোত্তর',
+    title: 'Common questions',
+  },
   faqs: [
     { q: 'How far in advance should I book?', a: 'No fixed notice period has been published yet. Please ask as early as you can, with your date, and we will confirm personally whether it is possible.' },
     { q: 'Can the menu be changed to suit us?', a: 'Tell us what you have in mind, including any foods your guests avoid or are allergic to. We will confirm personally what can and cannot be done.' },

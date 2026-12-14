@@ -7,7 +7,7 @@ import { enquiryText, MESSAGE_LIMIT, submitEnquiry, today, validateEnquiry } fro
 
 const EMPTY = { name: '', phone: '', date: '', occasion: '', guests: '', location: '', message: '' }
 const ORDER = Object.keys(EMPTY)
-const input = 'mt-1 block w-full min-w-0 rounded-xl border border-cocoa/30 bg-white px-4 py-3 text-base aria-invalid:border-2 aria-invalid:border-primary'
+const input = 'mt-1 block w-full min-w-0 rounded-[0.25rem] border border-cocoa/25 bg-white px-4 py-3 text-base transition-colors focus:border-primary aria-invalid:border-2 aria-invalid:border-primary'
 
 function Field({ id, label, error, hint, className, children }) {
   return (
@@ -73,7 +73,7 @@ export default function EnquiryForm() {
   if (done) {
     return (
       <div ref={resultRef} tabIndex={-1} className="text-center">
-        <h3 className="text-3xl font-semibold">{status === 'sent' ? 'Enquiry sent' : 'Your enquiry has not been sent yet'}</h3>
+        <h3 className="text-3xl font-medium">{status === 'sent' ? 'Enquiry sent' : 'Your enquiry has not been sent yet'}</h3>
         <p className="mt-3 text-lg">
           {status === 'sent'
             ? 'We will confirm details and availability with you personally.'
@@ -81,7 +81,7 @@ export default function EnquiryForm() {
               ? 'Your details are complete. Send them to us on WhatsApp to finish.'
               : 'Your details are complete, but online enquiries are not connected yet, so we have not received them.'}
         </p>
-        <pre className="mt-6 rounded-xl border border-mustard/60 bg-white p-4 text-left font-sans text-base break-words whitespace-pre-wrap">
+        <pre className="mt-6 rounded-[0.25rem] border border-mustard/60 bg-white p-4 text-left font-sans text-base break-words whitespace-pre-wrap">
           {enquiryText(values, occasion.label)}
         </pre>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
@@ -97,12 +97,12 @@ export default function EnquiryForm() {
   return (
     <form ref={formRef} onSubmit={submit} noValidate aria-label="Catering enquiry">
       {count > 0 && (
-        <p role="alert" className="mb-6 rounded-xl border-2 border-primary bg-terracotta-50 px-4 py-3 font-medium">
+        <p role="alert" className="mb-6 rounded-[0.25rem] border-2 border-primary bg-terracotta-50 px-4 py-3 font-medium">
           Please correct {count === 1 ? '1 detail' : `${count} details`} below.
         </p>
       )}
       {status === 'failed' && (
-        <p ref={resultRef} tabIndex={-1} role="alert" className="mb-6 rounded-xl border-2 border-primary bg-terracotta-50 px-4 py-3 font-medium">
+        <p ref={resultRef} tabIndex={-1} role="alert" className="mb-6 rounded-[0.25rem] border-2 border-primary bg-terracotta-50 px-4 py-3 font-medium">
           Your enquiry could not be sent. Your details are still here, so please try again or use WhatsApp.
         </p>
       )}
@@ -127,7 +127,7 @@ export default function EnquiryForm() {
             {CONTACT.occasions.map((o) => (
               <label
                 key={o.id}
-                className="flex min-h-20 cursor-pointer flex-col items-center justify-center rounded-t-3xl rounded-b-xl border border-mustard bg-white px-2 py-3 text-center leading-snug last:col-span-2 has-checked:border-primary has-checked:bg-primary has-checked:text-cream has-focus-visible:outline-2 has-focus-visible:outline-offset-3 has-focus-visible:outline-mustard-dark sm:last:col-span-1"
+                className="flex min-h-20 cursor-pointer flex-col items-center justify-center rounded-t-[1.75rem] rounded-b-[0.25rem] border border-mustard/70 bg-white transition-colors hover:border-primary px-2 py-3 text-center leading-snug last:col-span-2 has-checked:border-primary has-checked:bg-primary has-checked:text-cream has-focus-visible:outline-2 has-focus-visible:outline-offset-3 has-focus-visible:outline-mustard-dark sm:last:col-span-1"
               >
                 <input type="radio" name="occasion" value={o.id} checked={values.occasion === o.id} onChange={change} className="sr-only" />
                 <span lang="bn" className="font-bengali text-xl">{o.bn}</span>

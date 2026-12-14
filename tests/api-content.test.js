@@ -7,8 +7,11 @@ import reset from '../api/admin-reset.js'
 import orders from '../api/orders.js'
 import { sessionCookie } from '../server/lib/adminAuth.js'
 import { invalidateContent } from '../server/lib/content.js'
-import { mergeContent, sanitizeSection, ContentError } from '../frontend/src/lib/contentSchema.js'
+import { mergeContent, sanitizeSection, ContentError, SECTIONS } from '../frontend/src/lib/contentSchema.js'
 import { MENU } from '../frontend/src/content/menu.js'
+import { HOME } from '../frontend/src/content/home.js'
+import { STORY } from '../frontend/src/content/story.js'
+import { CONTACT } from '../frontend/src/content/contact.js'
 import { call, orderBody, setupEnv } from './helpers/api.js'
 import { startFakeDb } from './helpers/fakeDb.js'
 
@@ -28,6 +31,25 @@ afterEach(async () => {
 const cookie = () => sessionCookie().split(';')[0]
 const signedIn = (options = {}) => call(adminContent, { ...options, headers: { cookie: cookie(), ...options.headers } })
 const save = (key, value) => signedIn({ method: 'PUT', body: { key, value } })
+
+const DEFAULTS = { home: HOME, menu: MENU, story: STORY, contact: CONTACT }
+
+/** Paths the admin offers that the built-in content does not have; an empty list means the form is complete. */
+function missingFields(fields, value, path) {
+  const missing = []
+  for (const [key, node] of Object.entries(fields)) {
+    const here = path ? `${path}.${key}` : key
+    if (!(key in value)) {
+      missing.push(here)
+      continue
+    }
+    if (node.type === 'group') missing.push(...missingFields(node.of, value[key] ?? {}, here))
+    if (node.type === 'objects') {
+      for (const item of value[key] ?? []) missing.push(...missingFields(node.of, item, here))
+    }
+  }
+  return missing
+}
 
 describe('content validation', () => {
   it('keeps known fields and drops everything else', () => {
@@ -50,6 +72,14 @@ describe('content validation', () => {
     assert.deepEqual(sanitizeSection('menu', { dishes: [{ id: 'x', price: '120.5' }] }), { dishes: [{ id: 'x', price: 120.5 }] })
     assert.deepEqual(sanitizeSection('menu', { dishes: [{ id: 'x', price: null }] }), { dishes: [{ id: 'x', price: null }] })
     assert.throws(() => sanitizeSection('menu', { dishes: [{ id: 'x', price: -1 }] }), /must be a number/)
+  })
+
+  it('every field the admin can edit exists in the shipped content', () => {
+    for (const section of SECTIONS) {
+      const base = DEFAULTS[section.key]
+      if (!base) continue // 'site' lives in config/site.js, which the server must not import
+      assert.deepEqual(missingFields(section.fields, base, ''), [], section.key)
+    }
   })
 
   it('merges saved dishes by id, so editing one keeps the rest of its fields', () => {
