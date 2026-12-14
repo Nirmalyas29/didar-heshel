@@ -1,5 +1,6 @@
 import { randomBytes } from 'node:crypto'
 import { indiaNow, priceItems, validateCustomer } from '../frontend/src/lib/order.js'
+import { getMenu } from '../server/lib/content.js'
 import { dbConfigured, query, transaction } from '../server/lib/db.js'
 import { readJson, send } from '../server/lib/http.js'
 import { getClientIp, rateLimit } from '../server/lib/rateLimit.js'
@@ -31,7 +32,7 @@ export default async function handler(req, res) {
     const saved = (await query(BY_REQUEST, [body.requestId])).rows[0]
     if (saved) return send(res, 200, { order: saved })
 
-    const priced = priceItems(body.items)
+    const priced = priceItems(body.items, await getMenu())
     if (!priced) return send(res, 400, { message: `Some items in your cart are no longer valid. ${NOT_PLACED}` })
     const { values: v, errors } = validateCustomer(body.customer)
     if (Object.keys(errors).length) return send(res, 422, { message: `Please check your details. ${NOT_PLACED}`, errors })

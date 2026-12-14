@@ -24,7 +24,7 @@ const admin = (options = {}) => call(adminOrders, { ...options, headers: { cooki
 const list = (query) => admin({ url: `/api/admin-orders?${new URLSearchParams(query)}` })
 const listQuery = () => db.log.findLast((q) => q.sql.includes('ORDER BY created_at DESC'))
 const placeOrder = async () => (await call(orders, { method: 'POST', body: orderBody() })).body.order
-const login = (password) => call(session, { method: 'POST', body: { password } })
+const login = (password, id = 'test-admin') => call(session, { method: 'POST', body: { id, password } })
 
 describe('admin sign-in', () => {
   it('sets an HttpOnly, SameSite cookie that opens the order API', async () => {
@@ -37,6 +37,13 @@ describe('admin sign-in', () => {
     assert.equal(next.statusCode, 200)
   })
 
+  it('stores only a hash of the password, never the password', async () => {
+    await login('test-only-password')
+    assert.equal(db.admins.length, 1)
+    assert.match(db.admins[0].password_hash, /^scrypt\$/)
+    assert.doesNotMatch(db.admins[0].password_hash, /test-only-password/)
+  })
+
   for (const name of ['VERCEL', 'VERCEL_ENV', 'NODE_ENV']) {
     it(`marks the cookie Secure when ${name} shows a deployment`, async () => {
       process.env[name] = name === 'VERCEL' ? '1' : 'production'
@@ -44,10 +51,11 @@ describe('admin sign-in', () => {
     })
   }
 
-  it('rejects wrong or missing passwords', async () => {
-    for (const password of ['wrong', '', undefined, 12]) {
-      const res = await login(password)
-      assert.equal(res.statusCode, 401)
+  it('rejects a wrong password, a wrong user id, or a missing one', async () => {
+    const attempts = [['wrong'], ['', 'test-admin'], ['test-only-password', 'someone-else'], [12]]
+    for (const [password, id] of attempts) {
+      const res = await call(session, { method: 'POST', body: { id: id ?? 'test-admin', password } })
+      assert.equal(res.statusCode, 401, JSON.stringify([id, password]))
       assert.equal(res.headers['set-cookie'], undefined)
     }
   })
@@ -62,18 +70,28 @@ describe('admin sign-in', () => {
     assert.equal((await login('test-only-password')).statusCode, 503)
   })
 
-  it('accepts whatever password the owner set, but never an empty one', async () => {
+  it('accepts the password the owner set, however short', async () => {
     process.env.ADMIN_PASSWORD = 'short'
     assert.equal((await login('short')).statusCode, 200)
+  })
 
+  it('refuses to open without a password to seed or a signing secret', async () => {
     delete process.env.ADMIN_PASSWORD
-    assert.equal((await login('short')).statusCode, 503)
+    assert.equal((await login('test-only-password')).statusCode, 401)
     assert.equal((await call(adminOrders)).statusCode, 401)
 
     process.env.ADMIN_PASSWORD = 'test-only-password'
     process.env.ADMIN_SESSION_SECRET = 'too-short'
     assert.equal((await login('test-only-password')).statusCode, 503)
     process.env.ADMIN_SESSION_SECRET = 'test-only-session-secret-0123456789abcdef'
+  })
+
+  it('changes the password while signed in', async () => {
+    const change = (body) => call(session, { method: 'PATCH', headers: { cookie: cookie() }, body })
+    assert.equal((await change({ currentPassword: 'nope', newPassword: 'new-password' })).statusCode, 401)
+    assert.equal((await change({ currentPassword: 'test-only-password', newPassword: 'new-password' })).statusCode, 200)
+    assert.equal((await login('test-only-password')).statusCode, 401)
+    assert.equal((await login('new-password')).statusCode, 200)
   })
 
   it('reports session state and clears the cookie on sign-out', async () => {
@@ -91,12 +109,6 @@ describe('admin sign-in', () => {
       }
     }
     assert.equal(db.log.length, 0)
-  })
-
-  it('invalidates sessions when the password changes', async () => {
-    const old = cookie()
-    process.env.ADMIN_PASSWORD = 'a-different-password'
-    assert.equal((await call(adminOrders, { headers: { cookie: old } })).statusCode, 401)
   })
 })
 

@@ -10,6 +10,8 @@ export function startFakeDb() {
   const db = {
     orders: [],
     history: [],
+    admins: [],
+    content: [],
     log: [], // every statement, in order: { sql, params }
     released: [], // the argument of every client.release()
     failures: [], // [regex, error] pairs
@@ -50,6 +52,31 @@ export function startFakeDb() {
     } else if (sql.endsWith('WHERE request_id = $1')) return result(db.orders.filter((o) => o.request_id === params[0]))
     else if (sql.startsWith('SELECT 1 FROM orders') || sql.endsWith('FROM orders WHERE id = $1')) return result(db.orders.filter((o) => o.id === params[0]))
     else if (sql.startsWith('SELECT status, actor')) return result(db.history.filter((h) => h.order_id === params[0]))
+    else if (sql.startsWith('CREATE TABLE')) return result([]) // schema bootstrap
+    else if (sql.startsWith('SELECT id, password_hash FROM admin_users')) return result(db.admins.filter((a) => a.id === params[0]))
+    else if (sql.startsWith('INSERT INTO admin_users')) {
+      const [id, password_hash] = params
+      const existing = db.admins.find((a) => a.id === id)
+      if (sql.includes('DO NOTHING')) {
+        if (existing) return result([])
+        const created = { id, password_hash }
+        db.admins.push(created)
+        return result([created])
+      }
+      if (existing) existing.password_hash = password_hash
+      else db.admins.push({ id, password_hash })
+      return result([])
+    } else if (sql.startsWith('SELECT key, value FROM site_content')) return result(db.content)
+    else if (sql.startsWith('INSERT INTO site_content')) {
+      const [key, value] = params
+      const entry = db.content.find((c) => c.key === key)
+      if (entry) entry.value = JSON.parse(value)
+      else db.content.push({ key, value: JSON.parse(value) })
+      return result([])
+    } else if (sql.startsWith('DELETE FROM site_content')) {
+      db.content = db.content.filter((c) => c.key !== params[0])
+      return result([])
+    }
     // The list query: WHERE clauses are asserted as text, not evaluated here.
     else if (sql.includes('ORDER BY created_at DESC')) {
       const [, limit, offset] = sql.match(/LIMIT (\d+) OFFSET (\d+)/)

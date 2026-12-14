@@ -1,4 +1,4 @@
-# Didar Heshel (দিদার হেঁশেল)
+﻿# Didar Heshel (দিদার হেঁশেল)
 
 Premium Bengali cloud kitchen — React + Vite + Tailwind frontend, Vercel Serverless Functions, Upstash Redis for temporary state, PostgreSQL for orders.
 
@@ -39,7 +39,7 @@ didar-heshel/
 
 ## Security rules
 
-- `DATABASE_URL`, `ADMIN_PASSWORD`, `ADMIN_SESSION_SECRET` and the Upstash variables exist only as server environment variables.
+- `DATABASE_URL`, `ADMIN_ID`, `ADMIN_PASSWORD`, `ADMIN_SESSION_SECRET`, `ADMIN_RECOVERY_CODE` and the Upstash variables exist only as server environment variables.
 - Prices and totals are rebuilt on the server from the menu; values sent by a browser are ignored.
 - Never prefix a secret with `VITE_` — those values ship to every visitor. `npm run build` fails if a `VITE_*` name looks like a secret.
 - `.env` files are git-ignored; only `.env.example` files are committed.

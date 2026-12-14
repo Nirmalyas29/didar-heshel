@@ -12,26 +12,27 @@ export const STATUSES = {
 }
 export const MAX_QTY = 20
 
-export const findDish = (id) => MENU.dishes.find((d) => d.id === id)
-export const money = (n) => (n == null ? 'To be confirmed' : `${MENU.meta.currencySymbol}${Number(n).toLocaleString('en-IN')}`)
+export const findDish = (id, menu = MENU) => menu.dishes.find((d) => d.id === id)
+export const money = (n, symbol = MENU.meta.currencySymbol) =>
+  n == null ? 'To be confirmed' : `${symbol}${Number(n).toLocaleString('en-IN')}`
 
 /** A cart read back from the browser, without anything that can no longer be ordered. */
-export function restoreCart(saved) {
+export function restoreCart(saved, menu = MENU) {
   return Object.fromEntries(
     Object.entries(saved ?? {}).filter(([id, qty]) => {
-      const dish = findDish(id)
+      const dish = findDish(id, menu)
       return dish && dish.availability !== 'soldOut' && Number.isInteger(qty) && qty > 0 && qty <= MAX_QTY
     }),
   )
 }
 
 /** Rebuilds lines and total from the menu, never from prices sent by a browser. */
-export function priceItems(items) {
+export function priceItems(items, menu = MENU) {
   if (!Array.isArray(items) || !items.length || items.length > 50) return null
   const seen = new Set()
   const lines = []
   for (const item of items) {
-    const dish = findDish(item?.id)
+    const dish = findDish(item?.id, menu)
     const qty = item?.qty
     if (!dish || seen.has(dish.id) || dish.availability === 'soldOut' || !Number.isInteger(qty) || qty < 1 || qty > MAX_QTY) return null
     seen.add(dish.id)

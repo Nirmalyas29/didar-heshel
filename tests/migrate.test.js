@@ -24,7 +24,8 @@ function fakeClient({ failOn } = {}) {
 describe('migrations', () => {
   it('applies each file once, under a lock, in a transaction', async () => {
     const client = fakeClient()
-    assert.deepEqual(await migrate(client), ['001_orders.sql'])
+    const files = readdirSync(dir).filter((file) => file.endsWith('.sql')).sort()
+    assert.deepEqual(await migrate(client), files)
     assert.equal(client.log[0], 'BEGIN')
     assert.match(client.log[1], /pg_advisory_xact_lock/)
     assert.equal(client.log.at(-1), 'COMMIT')

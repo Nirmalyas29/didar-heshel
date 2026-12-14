@@ -97,10 +97,12 @@ Also set **Settings → Functions → Function Region** close to your database. 
 | `DATABASE_URL` | **pooled** PostgreSQL string | Secret | **different** |
 | `UPSTASH_REDIS_REST_URL` | `https://….upstash.io` | Config or Secret | may match |
 | `UPSTASH_REDIS_REST_TOKEN` | REST token | Secret | may match |
-| `ADMIN_PASSWORD` | at least 12 characters, unique; a long passphrase is best | Secret | **different** |
+| `ADMIN_ID` | the user id you will type to sign in | Config | **different** |
+| `ADMIN_PASSWORD` | any length you like; seeds the first account only | Secret | **different** |
 | `ADMIN_SESSION_SECRET` | at least 32 random characters | Secret | **different** |
+| `ADMIN_RECOVERY_CODE` | at least 16 random characters, for "Forgot password?" | Secret | **different** |
 
-Generate the session secret with:
+Generate the secrets with:
 
 ```bash
 node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
@@ -112,16 +114,18 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 
 Then click **Deploy**.
 
-## 7. Admin access
+## 7. Admin area
 
-Open `https://YOUR-DOMAIN/admin` and enter `ADMIN_PASSWORD`. There is one shared password and no user accounts, so history shows "admin" and not which person.
+Open `https://YOUR-DOMAIN/admin` and sign in with `ADMIN_ID` and `ADMIN_PASSWORD`.
 
-- A session lasts 8 hours in an `HttpOnly`, `Secure`, `SameSite=Strict` cookie.
-- Five sign-in attempts per IP address per 5 minutes, successful ones included.
-- To sign out every device, change `ADMIN_PASSWORD` or `ADMIN_SESSION_SECRET` and redeploy. **Sign out** only clears that browser's cookie.
-- Search by name, phone number or order ID; filter by status and by the day the order was placed (India time). The list shows 50 per page and does not refresh on its own: press **Refresh**.
+- **Orders** — search by name, phone number or order ID; filter by status and by the day the order was placed (India time). The list shows 50 per page and does not refresh on its own: press **Refresh**. Every change asks first and is recorded in the order's history.
+- **Homepage, Menu, Our story, Contact page, Contact & footer** — every piece of text on the site, plus dish names, descriptions, prices and availability, contact details and the WhatsApp number. Saving updates the live site within about half a minute. Photographs are set by pasting a URL (for example `/images/photo.jpg` for a file added to `frontend/public/images`).
+- **Security** — change the password. Forgot it? Sign out, choose **Forgot password?**, and enter `ADMIN_RECOVERY_CODE`.
+- Prices and availability saved under **Menu** are the ones the ordering system charges and accepts.
+- A session lasts 8 hours in an `HttpOnly`, `Secure`, `SameSite=Strict` cookie. Five sign-in attempts per IP address per 5 minutes, successful ones included.
+- The password is stored as a scrypt hash in the `admin_users` table; `ADMIN_PASSWORD` is only read to create the first account.
 
-Every order starts as **Pending**. Nothing changes a status automatically, including sending the WhatsApp message. Set **Confirmed** only after you have actually confirmed with the customer. Each change asks first and is recorded in the order's history.
+Every order starts as **Pending**. Nothing changes a status automatically, including sending the WhatsApp message. Set **Confirmed** only after you have actually confirmed with the customer.
 
 ## 8. Verify the deployment
 

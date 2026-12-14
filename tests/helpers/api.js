@@ -12,7 +12,9 @@ export async function call(handler, { method = 'GET', url = '/', body, headers =
 export async function setupEnv(extra = {}) {
   const values = {
     DATABASE_URL: 'postgres://test-only:test-only@127.0.0.1:1/never-contacted',
+    ADMIN_ID: 'test-admin',
     ADMIN_PASSWORD: 'test-only-password',
+    ADMIN_RECOVERY_CODE: 'test-only-recovery-code-0123456789',
     ADMIN_SESSION_SECRET: 'test-only-session-secret-0123456789abcdef',
     VERCEL: undefined,
     VERCEL_ENV: undefined,
