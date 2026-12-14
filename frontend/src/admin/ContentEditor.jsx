@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { createContext, useContext, useState } from 'react'
+import ImageField from '@/admin/ImageField'
 import { Button } from '@/components/ui'
 import { apiClient } from '@/services'
 
@@ -42,7 +43,11 @@ const setAt = (source, path, value) => {
   return copy
 }
 
+// Lets a photo upload lock the form, so nothing moves while it is in progress.
+const BusyContext = createContext(() => {})
+
 function Field({ node, path, value, onChange }) {
+  const onBusy = useContext(BusyContext)
   const label = node.label ?? path[path.length - 1]
   const id = `f-${path.join('-')}`
   switch (node.type) {
@@ -61,6 +66,9 @@ function Field({ node, path, value, onChange }) {
         </label>
       )
     case 'url':
+      if (node.size) {
+        return <ImageField id={id} label={label} value={value} size={node.sizeAt?.[path.at(-2)] ?? node.size} maxLength={node.max} onChange={onChange} onBusy={onBusy} className={box} />
+      }
       return (
         <label className="block">
           <span className="font-medium">{label}</span>
@@ -197,6 +205,7 @@ export default function ContentEditor({ section, value, customized, onSaved, onR
   const [error, setError] = useState('')
   const [note, setNote] = useState('')
   const [saving, setSaving] = useState(false)
+  const [uploading, setUploading] = useState(false)
 
   const save = async () => {
     setError('')
@@ -243,18 +252,22 @@ export default function ContentEditor({ section, value, customized, onSaved, onR
           save()
         }}
       >
-        {Object.entries(section.fields).map(([key, node]) => (
-          <Field key={key} node={node} path={[key]} value={draft?.[key]} onChange={(next) => setDraft((current) => setAt(current, [key], next))} />
-        ))}
+        <BusyContext value={setUploading}>
+          <fieldset disabled={uploading} className="min-w-0 space-y-5">
+            {Object.entries(section.fields).map(([key, node]) => (
+              <Field key={key} node={node} path={[key]} value={draft?.[key]} onChange={(next) => setDraft((current) => setAt(current, [key], next))} />
+            ))}
+          </fieldset>
+        </BusyContext>
         <div className="flex flex-wrap items-center gap-3">
-          <Button type="submit" disabled={saving}>
+          <Button type="submit" disabled={saving || uploading}>
             {saving ? 'Saving…' : 'Save'}
           </Button>
-          <Button variant="ghost" disabled={saving} onClick={() => setDraft(structuredClone(value))}>
+          <Button variant="ghost" disabled={saving || uploading} onClick={() => setDraft(structuredClone(value))}>
             Undo changes
           </Button>
           {customized && (
-            <Button variant="outline" disabled={saving} onClick={reset}>
+            <Button variant="outline" disabled={saving || uploading} onClick={reset}>
               Use built-in version
             </Button>
           )}
