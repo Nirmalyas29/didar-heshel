@@ -64,12 +64,6 @@ export default async function handler(req, res) {
       redis: 'connected',
       latencyMs: Date.now() - started,
       db: await dbStatus(),
-      // Temporary: presence and length only, so a dashboard typo is visible.
-      adminEnv: {
-        password: process.env.ADMIN_PASSWORD?.length ?? 0,
-        secret: process.env.ADMIN_SESSION_SECRET?.length ?? 0,
-        names: Object.keys(process.env).filter((n) => /ADMIN|PASSWORD|SECRET/i.test(n)).sort(),
-      },
     })
   } catch (error) {
     // Log the error class only; the message could echo request details.
