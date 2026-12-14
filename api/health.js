@@ -1,22 +1,17 @@
 import { getRedis, redisConfigStatus } from '../server/lib/redis.js'
-import { dbConfigured, dbEndpoint, dbEnvCandidates, query } from '../server/lib/db.js'
+import { dbConfigured, query } from '../server/lib/db.js'
 
-// Temporary: a database readiness report for setting up PostgreSQL.
-// Names and error codes only, never credentials or connection strings.
-async function dbReport() {
-  const report = { configured: dbConfigured(), env: dbEnvCandidates(), endpoint: dbEndpoint() }
-  if (!report.configured) return report
+// A one-row check, so a broken database is visible before an order fails.
+async function dbStatus() {
+  if (!dbConfigured()) return 'not-configured'
   try {
     await query('SELECT 1')
-    report.ping = 'ok'
-    const table = await query(`SELECT to_regclass('public.orders') IS NOT NULL AS present`)
-    report.ordersTable = table.rows[0]?.present === true
+    return 'connected'
   } catch (error) {
-    report.ping = 'failed'
-    report.code = error?.code ?? error?.name ?? 'Error'
-    report.detail = String(error?.message ?? '').slice(0, 180)
+    // Log the error class only; the message could echo connection details.
+    console.error('[health] Database check failed:', error?.code ?? error?.name ?? 'Error')
+    return 'connection-failed'
   }
-  return report
 }
 
 const SERVICE = 'didar-heshel-api'
@@ -63,7 +58,13 @@ export default async function handler(req, res) {
     const pong = await withTimeout(getRedis().ping(), PING_TIMEOUT_MS)
     if (pong !== 'PONG') throw new Error('Unexpected PING response')
 
-    return res.status(200).json({ ok: true, ...base, redis: 'connected', latencyMs: Date.now() - started, db: await dbReport() })
+    return res.status(200).json({
+      ok: true,
+      ...base,
+      redis: 'connected',
+      latencyMs: Date.now() - started,
+      db: await dbStatus(),
+    })
   } catch (error) {
     // Log the error class only; the message could echo request details.
     console.error('[health] Redis check failed:', error?.name ?? 'Error')

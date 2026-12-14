@@ -18,18 +18,6 @@ export function dbUrl() {
   return ''
 }
 
-/** Names (never values) of the database variables this deployment can see. */
-export const dbEnvNames = () => URL_NAMES.filter((name) => Boolean(process.env[name]?.trim()))
-
-// Temporary: names (never values) of every environment variable that could
-// belong to a database integration, so the 503 response reveals what the
-// deployment can actually see.
-const DB_NAME_PATTERN = /^(POSTGRES|DATABASE|SUPABASE|NEON|PG|DB_|REDIS|KV_|STORAGE)/i
-export const dbEnvCandidates = () =>
-  Object.keys(process.env)
-    .filter((name) => DB_NAME_PATTERN.test(name) && !/^(VERCEL|AWS|NODE|npm_)/.test(name))
-    .sort()
-
 export const dbConfigured = () => Boolean(dbUrl())
 
 const LOCAL_HOST = /(^|@)(localhost|127\.0\.0\.1|\[?::1\]?)(:|\/|$)/i
@@ -47,23 +35,6 @@ export const withoutSslMode = (url) => url.replace(/([?&])sslmode=[^&]*&?/gi, '$
  * speaks plain TCP.
  */
 export const sslConfig = (url) => (LOCAL_HOST.test(url) ? false : { rejectUnauthorized: false })
-
-/** Temporary: host and port only, never credentials, so setup can be verified. */
-export function dbEndpoint() {
-  const url = dbUrl()
-  if (!url) return null
-  try {
-    const parsed = new URL(url)
-    return {
-      host: parsed.hostname,
-      port: parsed.port || '5432',
-      sslmode: parsed.searchParams.get('sslmode') ?? 'none',
-      pooler: /pooler/.test(parsed.hostname),
-    }
-  } catch {
-    return { invalid: true }
-  }
-}
 
 /** Small pool reused across warm invocations. Use your provider's pooled connection string on Vercel. */
 function getPool() {

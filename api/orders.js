@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto'
 import { indiaNow, priceItems, validateCustomer } from '../frontend/src/lib/order.js'
-import { dbConfigured, dbEnvCandidates, query, transaction } from '../server/lib/db.js'
+import { dbConfigured, query, transaction } from '../server/lib/db.js'
 import { readJson, send } from '../server/lib/http.js'
 import { getClientIp, rateLimit } from '../server/lib/rateLimit.js'
 
@@ -21,7 +21,7 @@ export default async function handler(req, res) {
   }
   const limit = await rateLimit({ scope: 'order', identifier: getClientIp(req), limit: 8, windowSeconds: 600 })
   if (!limit.allowed) return send(res, 429, { message: `Too many attempts. Please wait a few minutes. ${UNSURE}` })
-  if (!dbConfigured()) return send(res, 503, { message: `Online ordering is not set up yet. ${NOT_PLACED}`, databaseEnvNames: dbEnvCandidates() })
+  if (!dbConfigured()) return send(res, 503, { message: `Online ordering is not set up yet. ${NOT_PLACED}` })
 
   const body = await readJson(req)
   if (typeof body?.requestId !== 'string' || !UUID.test(body.requestId)) return send(res, 400, { message: `Invalid request. ${NOT_PLACED}` })
