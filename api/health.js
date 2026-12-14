@@ -1,10 +1,10 @@
 import { getRedis, redisConfigStatus } from '../server/lib/redis.js'
-import { dbConfigured, dbEnvCandidates, query } from '../server/lib/db.js'
+import { dbConfigured, dbEndpoint, dbEnvCandidates, query } from '../server/lib/db.js'
 
 // Temporary: a database readiness report for setting up PostgreSQL.
 // Names and error codes only, never credentials or connection strings.
 async function dbReport() {
-  const report = { configured: dbConfigured(), env: dbEnvCandidates() }
+  const report = { configured: dbConfigured(), env: dbEnvCandidates(), endpoint: dbEndpoint() }
   if (!report.configured) return report
   try {
     await query('SELECT 1')

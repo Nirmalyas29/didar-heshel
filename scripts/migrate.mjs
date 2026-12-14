@@ -2,6 +2,7 @@
 import { readdir, readFile } from 'node:fs/promises'
 import { pathToFileURL } from 'node:url'
 import pg from 'pg'
+import { sslConfig, withoutSslMode } from '../server/lib/db.js'
 
 const MIGRATIONS = new URL('../db/migrations/', import.meta.url)
 
@@ -29,17 +30,25 @@ export async function migrate(client, { dir = MIGRATIONS } = {}) {
 }
 
 async function main() {
-  const connectionString = process.env.DATABASE_URL?.trim()
+  // A direct connection is best for DDL; fall back to the pooled one.
+  const names = ['DATABASE_URL', 'POSTGRES_URL_NON_POOLING', 'POSTGRES_URL', 'POSTGRES_PRISMA_URL']
+  const name = names.find((n) => process.env[n]?.trim())
+  const connectionString = name ? process.env[name].trim() : ''
   if (!connectionString) {
-    console.error('DATABASE_URL is not set. Add it to .env or the environment.')
+    console.error(`None of ${names.join(', ')} is set. Add one to .env or the environment.`)
     process.exitCode = 1
     return
   }
   let client
   try {
-    client = new pg.Client({ connectionString, connectionTimeoutMillis: 10_000 })
+    client = new pg.Client({
+      connectionString: withoutSslMode(connectionString),
+      ssl: sslConfig(connectionString),
+      connectionTimeoutMillis: 10_000,
+    })
     await client.connect()
-    for (const name of await migrate(client)) console.log('applied', name)
+    console.log(`Connected with ${name}.`)
+    for (const applied of await migrate(client)) console.log('applied', applied)
     console.log('Database is up to date.')
   } catch (error) {
     console.error('Migration failed:', error.message)

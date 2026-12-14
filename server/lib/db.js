@@ -1,4 +1,4 @@
-import pg from 'pg'
+﻿import pg from 'pg'
 
 let pool
 
@@ -32,10 +32,50 @@ export const dbEnvCandidates = () =>
 
 export const dbConfigured = () => Boolean(dbUrl())
 
+const LOCAL_HOST = /(^|@)(localhost|127\.0\.0\.1|\[?::1\]?)(:|\/|$)/i
+
+/**
+ * Drops any sslmode from the URL: SSL is configured explicitly below, and
+ * pg lets a sslmode in the connection string override that option.
+ */
+export const withoutSslMode = (url) => url.replace(/([?&])sslmode=[^&]*&?/gi, '$1').replace(/[?&]$/, '')
+
+/**
+ * Managed Postgres (Supabase, Neon) presents a CA that Node's trust store does
+ * not know, which makes pg fail with SELF_SIGNED_CERT_IN_CHAIN. The connection
+ * is still TLS-encrypted; it just is not pinned to a CA bundle. Local Postgres
+ * speaks plain TCP.
+ */
+export const sslConfig = (url) => (LOCAL_HOST.test(url) ? false : { rejectUnauthorized: false })
+
+/** Temporary: host and port only, never credentials, so setup can be verified. */
+export function dbEndpoint() {
+  const url = dbUrl()
+  if (!url) return null
+  try {
+    const parsed = new URL(url)
+    return {
+      host: parsed.hostname,
+      port: parsed.port || '5432',
+      sslmode: parsed.searchParams.get('sslmode') ?? 'none',
+      pooler: /pooler/.test(parsed.hostname),
+    }
+  } catch {
+    return { invalid: true }
+  }
+}
+
 /** Small pool reused across warm invocations. Use your provider's pooled connection string on Vercel. */
 function getPool() {
   if (!pool) {
-    pool = new pg.Pool({ connectionString: dbUrl(), max: 3, connectionTimeoutMillis: 4000, query_timeout: 6000 })
+    const url = dbUrl()
+    pool = new pg.Pool({
+      connectionString: withoutSslMode(url),
+      ssl: sslConfig(url),
+      max: 3,
+      connectionTimeoutMillis: 4000,
+      query_timeout: 6000,
+    })
     pool.on('error', (e) => console.error('[db] idle client error:', e.code ?? e.name))
   }
   return pool
