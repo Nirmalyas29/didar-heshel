@@ -1,4 +1,23 @@
 import { getRedis, redisConfigStatus } from '../server/lib/redis.js'
+import { dbConfigured, dbEnvCandidates, query } from '../server/lib/db.js'
+
+// Temporary: a database readiness report for setting up PostgreSQL.
+// Names and error codes only, never credentials or connection strings.
+async function dbReport() {
+  const report = { configured: dbConfigured(), env: dbEnvCandidates() }
+  if (!report.configured) return report
+  try {
+    await query('SELECT 1')
+    report.ping = 'ok'
+    const table = await query(`SELECT to_regclass('public.orders') IS NOT NULL AS present`)
+    report.ordersTable = table.rows[0]?.present === true
+  } catch (error) {
+    report.ping = 'failed'
+    report.code = error?.code ?? error?.name ?? 'Error'
+    report.detail = String(error?.message ?? '').slice(0, 180)
+  }
+  return report
+}
 
 const SERVICE = 'didar-heshel-api'
 const PING_TIMEOUT_MS = 4000
@@ -44,7 +63,7 @@ export default async function handler(req, res) {
     const pong = await withTimeout(getRedis().ping(), PING_TIMEOUT_MS)
     if (pong !== 'PONG') throw new Error('Unexpected PING response')
 
-    return res.status(200).json({ ok: true, ...base, redis: 'connected', latencyMs: Date.now() - started })
+    return res.status(200).json({ ok: true, ...base, redis: 'connected', latencyMs: Date.now() - started, db: await dbReport() })
   } catch (error) {
     // Log the error class only; the message could echo request details.
     console.error('[health] Redis check failed:', error?.name ?? 'Error')
