@@ -46,11 +46,21 @@ export default async function handler(req, res) {
   if (!dbConfigured()) return send(res, 503, { message: 'No database configured' })
   try {
     await query(SQL)
+    if (new URL(req.url, 'http://x').searchParams.get('delete') === 'test') {
+      const found = await query(`SELECT id FROM orders WHERE instructions = 'migration check - delete this order'`)
+      const ids = found.rows.map((r) => r.id)
+      if (ids.length) {
+        await query(`DELETE FROM order_history WHERE order_id = ANY($1::text[])`, [ids])
+        await query(`DELETE FROM orders WHERE id = ANY($1::text[])`, [ids])
+      }
+      return send(res, 200, { ok: true, removed: ids })
+    }
     const tables = await query(
       `SELECT string_agg(t, ', ' ORDER BY t) AS names FROM unnest(ARRAY['orders','order_history','schema_migrations']) AS t
        WHERE to_regclass('public.' || t) IS NOT NULL`,
     )
-    return send(res, 200, { ok: true, tables: tables.rows[0]?.names ?? '' })
+    const counts = await query(`SELECT (SELECT count(*) FROM orders) AS orders, (SELECT count(*) FROM order_history) AS history`)
+    return send(res, 200, { ok: true, tables: tables.rows[0]?.names ?? '', counts: counts.rows[0] })
   } catch (error) {
     return send(res, 500, { ok: false, code: error?.code ?? error?.name, detail: String(error?.message ?? '').slice(0, 300) })
   }
