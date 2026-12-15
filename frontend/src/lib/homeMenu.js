@@ -15,7 +15,7 @@ export function homeDishes(home = HOME) {
     nameEn: item.title || 'Dish',
     nameBn: '',
     description: item.text || '',
-    price: null,
+    price: typeof item.price === 'number' ? item.price : null,
     availability: 'available',
     image: item.image || null,
     weekendSpecial: false,

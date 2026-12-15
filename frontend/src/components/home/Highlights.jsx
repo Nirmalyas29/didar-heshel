@@ -3,6 +3,7 @@ import { Photo, Section, SectionHeading } from '@/components/ui'
 import { HOME } from '@/content/home'
 import { cn } from '@/lib/cn'
 import { homeDishId } from '@/lib/homeMenu'
+import { formatPrice } from '@/lib/menu'
 import { openCart } from '@/lib/useCart'
 
 export default function Highlights() {
@@ -24,8 +25,11 @@ export default function Highlights() {
               <h3 className="text-[1.7rem] font-medium">{item.title}</h3>
             </div>
             <p className="mt-2 pl-9 text-cocoa-400">{item.text}</p>
-            <div className="mt-4 pl-9">
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-4 pl-9">
               <Stepper id={homeDishId('highlight', i)} name={item.title} onAdd={openCart} />
+              {typeof item.price === 'number' && (
+                <span className="font-display text-2xl font-medium text-primary">{formatPrice(item.price)}</span>
+              )}
             </div>
           </li>
         ))}

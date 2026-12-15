@@ -90,6 +90,15 @@ describe('content validation', () => {
     assert.equal(merged.categories[0].name, 'Rice')
     assert.equal(merged.categories[0].nameBn, 'ভাত ও থালি')
   })
+
+  it('accepts a price for home page dish cards and keeps saved cards without one unpriced', () => {
+    const clean = sanitizeSection('home', { highlights: { items: [{ title: 'Dish', price: '180' }] } })
+    assert.equal(clean.highlights.items[0].price, 180)
+    assert.throws(() => sanitizeSection('home', { highlights: { items: [{ title: 'Dish', price: -5 }] } }), ContentError)
+    const merged = mergeContent(HOME, { highlights: { items: [{ title: 'Saved dish', text: 'Old saved card' }] } })
+    assert.equal(merged.highlights.items[0].title, 'Saved dish')
+    assert.equal(merged.highlights.items[0].price, null)
+  })
 })
 
 describe('GET /api/content', () => {

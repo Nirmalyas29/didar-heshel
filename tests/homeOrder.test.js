@@ -6,7 +6,7 @@ import { homeDishId, homeDishes, orderableMenu } from '../frontend/src/lib/homeM
 import { priceItems } from '../frontend/src/lib/order.js'
 
 const home = {
-  highlights: { items: [{ title: 'Highlight dish', text: 'One', image: '/highlight.jpg' }] },
+  highlights: { items: [{ title: 'Highlight dish', text: 'One', image: '/highlight.jpg', price: 180 }] },
   weekend: {
     items: [
       { title: 'Weekend dish', text: 'Two', image: '/weekend.jpg', price: 320 },
@@ -19,21 +19,23 @@ describe('home page ordering', () => {
   it('gives home cards stable ids and prices them from the saved home content', () => {
     const dishes = homeDishes(home)
     assert.deepEqual(dishes.map((d) => d.id), ['home:highlight:1', 'home:weekend:1', 'home:weekend:2'])
-    assert.equal(dishes[0].price, null)
+    assert.equal(dishes[0].price, 180)
     assert.equal(dishes[0].nameEn, 'Highlight dish')
     assert.equal(dishes[1].price, 320)
     assert.equal(dishes[1].image, '/weekend.jpg')
     assert.equal(dishes[2].price, null)
 
     const menu = orderableMenu(MENU, home)
-    const priced = priceItems([{ id: homeDishId('weekend', 0), qty: 2 }], menu)
-    assert.equal(priced.total, 640)
-    assert.equal(priced.lines[0].name, 'Weekend dish')
-    assert.equal(priced.lines[0].price, 320)
+    const priced = priceItems([{ id: homeDishId('highlight', 0), qty: 2 }, { id: homeDishId('weekend', 0), qty: 2 }], menu)
+    assert.equal(priced.total, 1000)
+    assert.equal(priced.lines[0].name, 'Highlight dish')
+    assert.equal(priced.lines[0].price, 180)
+    assert.equal(priced.lines[1].price, 320)
   })
 
   it('leaves the total unknown when a home dish has no price yet', () => {
-    const menu = orderableMenu(MENU, home)
+    const unpriced = { highlights: { items: [{ title: 'Highlight dish', text: 'One', price: null }] }, weekend: home.weekend }
+    const menu = orderableMenu(MENU, unpriced)
     const priced = priceItems([{ id: 'home:weekend:1', qty: 1 }, { id: 'home:highlight:1', qty: 1 }], menu)
     assert.equal(priced.total, null)
     assert.deepEqual(priced.lines.map((l) => [l.name, l.qty]), [['Weekend dish', 1], ['Highlight dish', 1]])
@@ -49,6 +51,6 @@ describe('home page ordering', () => {
   it('shows home dishes in the cart totals', () => {
     const menu = orderableMenu(MENU, home)
     const lines = cartLines([{ id: 'home:weekend:1', qty: 2 }, { id: 'home:highlight:1', qty: 1 }], menu.dishes)
-    assert.deepEqual(summarize(lines), { count: 3, total: 640, unpriced: 1 })
+    assert.deepEqual(summarize(lines), { count: 3, total: 820, unpriced: 0 })
   })
 })

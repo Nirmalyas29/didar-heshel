@@ -75,6 +75,7 @@ export const SECTIONS = [
             of: {
               title: text('Dish name', 80),
               text: long('Description', 240),
+              price: { type: 'money', label: 'Price (₹)', nullable: true },
               image: image('Photo', TALL),
               motif: { type: 'enum', label: 'Placeholder motif', values: MOTIFS },
               tone: { type: 'enum', label: 'Placeholder colour', values: TONES },

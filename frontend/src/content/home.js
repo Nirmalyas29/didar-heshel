@@ -17,9 +17,9 @@ export const HOME = {
     title: 'From our kitchen',
     text: 'A few dishes we love to cook.',
     items: [
-      { title: 'Dish name', text: 'One or two lines about this dish.', image: null, motif: 'handi', tone: 'terracotta' },
-      { title: 'Dish name', text: 'One or two lines about this dish.', image: null, motif: 'leaf', tone: 'forest' },
-      { title: 'Dish name', text: 'One or two lines about this dish.', image: null, motif: 'bowl', tone: 'mustard' },
+      { title: 'Dish name', text: 'One or two lines about this dish.', price: null, image: null, motif: 'handi', tone: 'terracotta' },
+      { title: 'Dish name', text: 'One or two lines about this dish.', price: null, image: null, motif: 'leaf', tone: 'forest' },
+      { title: 'Dish name', text: 'One or two lines about this dish.', price: null, image: null, motif: 'bowl', tone: 'mustard' },
     ],
   },
   weekend: {
