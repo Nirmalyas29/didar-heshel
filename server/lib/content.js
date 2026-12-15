@@ -8,21 +8,11 @@ import { mergeContent, sanitizeSection } from '../../frontend/src/lib/contentSch
  * the ordering API: a price edited in the admin panel must be the price a customer
  * is charged, so the menu is taken from here rather than from the build.
  */
-const TTL_MS = 30_000
-let cache = { at: 0, overrides: null }
-
-export const invalidateContent = () => {
-  cache = { at: 0, overrides: null }
-}
-
-/** Saved sections only; anything not saved falls back to the copy that ships with the build. */
-export async function getOverrides({ fresh = false } = {}) {
-  if (!fresh && cache.overrides && Date.now() - cache.at < TTL_MS) return cache.overrides
+/** Saved sections only; reads go to the database so serverless instances cannot serve stale edits. */
+export async function getOverrides() {
   try {
     const { rows } = await query('SELECT key, value FROM site_content')
-    const overrides = Object.fromEntries(rows.map((row) => [row.key, row.value]))
-    cache = { at: Date.now(), overrides }
-    return overrides
+    return Object.fromEntries(rows.map((row) => [row.key, row.value]))
   } catch (error) {
     if (!isMissingTable(error)) throw error
     await ensureSchema()
@@ -45,12 +35,10 @@ export async function saveSection(key, value, actor = 'admin') {
      ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_by = EXCLUDED.updated_by, updated_at = now()`,
     [key, JSON.stringify(clean), actor],
   )
-  invalidateContent()
   return clean
 }
 
 export async function resetSection(key) {
   await ensureSchema()
   await query('DELETE FROM site_content WHERE key = $1', [key])
-  invalidateContent()
 }
