@@ -1,5 +1,5 @@
 /* Order rules shared by the browser and the API. Relative imports only, so Node can load it. */
-import { MENU } from '../content/menu.js'
+import { orderableMenu } from './homeMenu.js'
 
 export const STATUSES = {
   pending: 'Pending',
@@ -12,12 +12,12 @@ export const STATUSES = {
 }
 export const MAX_QTY = 20
 
-export const findDish = (id, menu = MENU) => menu.dishes.find((d) => d.id === id)
-export const money = (n, symbol = MENU.meta.currencySymbol) =>
+export const findDish = (id, menu = orderableMenu()) => menu.dishes.find((d) => d.id === id)
+export const money = (n, symbol = orderableMenu().meta.currencySymbol) =>
   n == null ? 'To be confirmed' : `${symbol}${Number(n).toLocaleString('en-IN')}`
 
 /** A cart read back from the browser, without anything that can no longer be ordered. */
-export function restoreCart(saved, menu = MENU) {
+export function restoreCart(saved, menu = orderableMenu()) {
   return Object.fromEntries(
     Object.entries(saved ?? {}).filter(([id, qty]) => {
       const dish = findDish(id, menu)
@@ -27,7 +27,7 @@ export function restoreCart(saved, menu = MENU) {
 }
 
 /** Rebuilds lines and total from the menu, never from prices sent by a browser. */
-export function priceItems(items, menu = MENU) {
+export function priceItems(items, menu = orderableMenu()) {
   if (!Array.isArray(items) || !items.length || items.length > 50) return null
   const seen = new Set()
   const lines = []

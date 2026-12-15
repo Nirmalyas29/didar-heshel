@@ -5,6 +5,7 @@ import { Button, Container, Icon } from '@/components/ui'
 import { SITE } from '@/config/site'
 import { ROUTES } from '@/constants/routes'
 import { useCart } from '@/features/cart/CartContext'
+import { useContentVersion } from '@/lib/content'
 import { cn } from '@/lib/cn'
 import { indiaNow, money, priceItems, whatsappOrderMessage } from '@/lib/order'
 import { placeOrder } from '@/lib/placeOrder'
@@ -33,6 +34,7 @@ const STEPS = ['Review your dishes', 'Add your details', 'Send on WhatsApp']
 const Eyebrow = ({ children }) => <p className="eyebrow">{children}</p>
 
 export function Component() {
+  useContentVersion()
   const { cart, clear } = useCart()
   const [values, setValues] = useState({ name: '', phone: '', address: '', date: '', time: '', instructions: '' })
   const [errors, setErrors] = useState({})

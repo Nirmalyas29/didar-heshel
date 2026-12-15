@@ -1,6 +1,8 @@
 import { query } from './db.js'
 import { ensureSchema, isMissingTable } from './schema.js'
+import { HOME } from '../../frontend/src/content/home.js'
 import { MENU } from '../../frontend/src/content/menu.js'
+import { orderableMenu } from '../../frontend/src/lib/homeMenu.js'
 import { mergeContent, sanitizeSection } from '../../frontend/src/lib/contentSchema.js'
 
 /*
@@ -20,11 +22,14 @@ export async function getOverrides() {
   }
 }
 
-/** The effective menu: built-in dishes with anything saved over them. */
+/** The effective orderable catalog: menu dishes plus the dishes shown on the home page. */
 export async function getMenu() {
   const overrides = await getOverrides()
-  const saved = overrides?.menu
-  return saved && typeof saved === 'object' ? mergeContent(MENU, saved) : MENU
+  const savedMenu = overrides?.menu
+  const savedHome = overrides?.home
+  const menu = savedMenu && typeof savedMenu === 'object' ? mergeContent(MENU, savedMenu) : MENU
+  const home = savedHome && typeof savedHome === 'object' ? mergeContent(HOME, savedHome) : HOME
+  return orderableMenu(menu, home)
 }
 
 export async function saveSection(key, value, actor = 'admin') {

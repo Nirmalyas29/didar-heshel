@@ -4,11 +4,13 @@ import Pending from '@/components/story/Pending'
 import { Button, Container, Icon, Ornament, Section, SectionHeading, WhatsAppButton } from '@/components/ui'
 import { ROUTES } from '@/constants/routes'
 import { STORY } from '@/content/story'
+import { useContentVersion } from '@/lib/content'
 
 const after = (ms) => ({ animationDelay: `${ms}ms` })
 const h2 = 'text-[2.5rem] leading-[1.08] font-medium sm:text-5xl lg:text-[3.5rem]'
 
 export function Component() {
+  useContentVersion()
   const { name, hero, hands, traditions, recipes, philosophy, message, meal, closing } = STORY
   const herName = name ?? 'Her name, to be added'
 

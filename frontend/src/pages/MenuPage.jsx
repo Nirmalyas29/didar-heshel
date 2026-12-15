@@ -1,12 +1,13 @@
 import { useMemo, useState } from 'react'
 import { Seo } from '@/components/common'
-import { FeedbackPanel } from '@/components/feedback'
 import { DishModal, MenuCard, MenuDownload, MenuToolbar, MenuViewer, WeekendSpecials } from '@/components/menu'
 import { Button, Container, Section, SectionHeading, WhatsAppButton } from '@/components/ui'
 import { MENU } from '@/content/menu'
+import { useContentVersion } from '@/lib/content'
 import { filterDishes } from '@/lib/menu'
 
 export function Component() {
+  useContentVersion()
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState('all')
   const [selected, setSelected] = useState(null) // { dish, category } shown in the popup
@@ -72,8 +73,6 @@ export function Component() {
         <p className="mt-3 text-lg text-cocoa-400">Message us on WhatsApp.</p>
         <WhatsAppButton size="lg" className="mt-7" />
       </Section>
-
-      <FeedbackPanel />
 
       {selected && (
         <DishModal

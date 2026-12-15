@@ -3,8 +3,10 @@ import EnquiryForm from '@/components/contact/EnquiryForm'
 import { Button, Container, Icon, Section, SectionHeading, WhatsAppButton } from '@/components/ui'
 import { SITE } from '@/config/site'
 import { CONTACT } from '@/content/contact'
+import { useContentVersion } from '@/lib/content'
 
 export function Component() {
+  useContentVersion()
   const { hero, food, catering, faqHeading, faqs } = CONTACT
   const { phone, email, address, hours } = SITE.contact
   const details = [

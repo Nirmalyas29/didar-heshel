@@ -1,6 +1,9 @@
+import Stepper from '@/components/order/Stepper'
 import { Photo, Section, SectionHeading } from '@/components/ui'
 import { HOME } from '@/content/home'
 import { cn } from '@/lib/cn'
+import { homeDishId } from '@/lib/homeMenu'
+import { openCart } from '@/lib/useCart'
 
 export default function Highlights() {
   const { eyebrow, title, text, items } = HOME.highlights
@@ -12,7 +15,7 @@ export default function Highlights() {
       </div>
       <ul className="mt-14 grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
         {items.map((item, i) => (
-          <li key={i} className={cn('group reveal', i === 1 && 'lg:mt-16', i === 2 && 'sm:max-lg:col-span-2 sm:max-lg:mx-auto sm:max-lg:w-1/2')}>
+          <li key={i} className={cn('group reveal flex flex-col', i === 1 && 'lg:mt-16', i === 2 && 'sm:max-lg:col-span-2 sm:max-lg:mx-auto sm:max-lg:w-1/2')}>
             <div className="img-zoom aspect-[4/5] overflow-hidden rounded-t-full">
               <Photo src={item.image} alt={item.title} motif={item.motif} tone={item.tone} />
             </div>
@@ -21,6 +24,9 @@ export default function Highlights() {
               <h3 className="text-[1.7rem] font-medium">{item.title}</h3>
             </div>
             <p className="mt-2 pl-9 text-cocoa-400">{item.text}</p>
+            <div className="mt-4 pl-9">
+              <Stepper id={homeDishId('highlight', i)} name={item.title} onAdd={openCart} />
+            </div>
           </li>
         ))}
       </ul>

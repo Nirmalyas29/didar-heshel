@@ -3,12 +3,13 @@ import { Button, Icon } from '@/components/ui'
 import { MENU } from '@/content/menu'
 import { ROUTES } from '@/constants/routes'
 import { cartLines, formatMoney, MAX_QTY, priceLabel, summarize } from '@/lib/cart'
+import { orderableMenu } from '@/lib/homeMenu'
 import { useCart } from '@/lib/useCart'
 
 /** Floating "Cart" pill; appears once something has been added. */
 export function CartButton({ onClick }) {
   const { items } = useCart()
-  const { count } = summarize(cartLines(items, MENU.dishes))
+  const { count } = summarize(cartLines(items, orderableMenu().dishes))
   if (!count) return null
   return (
     <button
@@ -30,7 +31,7 @@ export default function CartDrawer({ onClose }) {
   const ref = useRef(null)
   const cart = useCart()
   const symbol = MENU.meta.currencySymbol
-  const lines = cartLines(cart.items, MENU.dishes)
+  const lines = cartLines(cart.items, orderableMenu().dishes)
   const { count, total, unpriced } = summarize(lines)
 
   useEffect(() => {

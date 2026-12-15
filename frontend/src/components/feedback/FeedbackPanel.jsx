@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Container, Icon } from '@/components/ui'
 import { FEEDBACK } from '@/content/feedback'
+import { useContentVersion } from '@/lib/content'
 import { ratingSummary, visibleFeedback } from '@/lib/feedback'
 
 /*
@@ -35,6 +36,7 @@ function Stars({ value }) {
 }
 
 export default function FeedbackPanel() {
+  useContentVersion()
   const items = visibleFeedback(FEEDBACK)
   const { overall, count } = ratingSummary(FEEDBACK)
   const track = useRef(null)
