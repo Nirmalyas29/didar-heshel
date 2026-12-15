@@ -1,8 +1,9 @@
-import { Link, useLocation } from 'react-router-dom'
+import { useLocation } from 'react-router-dom'
 import { Icon } from '@/components/ui'
 import { ROUTES } from '@/constants/routes'
 import { useCart } from '@/features/cart/CartContext'
 import { money, priceItems } from '@/lib/order'
+import { openCart } from '@/lib/useCart'
 
 /** A floating "review order" bar on every public page while the cart has something in it. */
 export default function MobileCartBar() {
@@ -15,8 +16,9 @@ export default function MobileCartBar() {
 
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 flex justify-center px-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
-      <Link
-        to={ROUTES.cart}
+      <button
+        type="button"
+        onClick={openCart}
         className="animate-fade-up pointer-events-auto flex w-full max-w-md items-center justify-between gap-4 rounded-[0.25rem] bg-cocoa px-5 py-3.5 text-cream shadow-lifted transition-colors hover:bg-cocoa-dark"
       >
         <span className="flex items-center gap-3">
@@ -27,7 +29,7 @@ export default function MobileCartBar() {
         <span className="flex items-center gap-2 font-medium text-mustard">
           Review order <Icon name="arrow" className="h-4 w-4" />
         </span>
-      </Link>
+      </button>
     </div>
   )
 }

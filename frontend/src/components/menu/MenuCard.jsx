@@ -3,6 +3,7 @@ import { Photo } from '@/components/ui'
 import { AVAILABILITY } from '@/content/menu'
 import { cn } from '@/lib/cn'
 import { formatPrice } from '@/lib/menu'
+import { openCart } from '@/lib/useCart'
 
 // A coloured dot plus words: the state never depends on colour alone.
 const dots = {
@@ -40,13 +41,13 @@ export default function MenuCard({ dish, category }) {
         </h3>
         <p className="mt-2 text-[0.95rem] text-cocoa-400">{dish.description}</p>
 
-        <div className="mt-auto flex items-center justify-between gap-3 border-t border-mustard/35 pt-4">
+        <div className="relative z-20 mt-auto flex items-center justify-between gap-3 border-t border-mustard/35 pt-4">
           {price ? (
             <p className="font-display text-[1.7rem] leading-none font-semibold tabular-nums">{price}</p>
           ) : (
             <p className="text-sm text-cocoa-400 italic">Price to be announced</p>
           )}
-          <Stepper id={dish.id} name={dish.nameEn} disabled={soldOut} />
+          <Stepper id={dish.id} name={dish.nameEn} disabled={soldOut} onAdd={openCart} />
         </div>
       </div>
     </article>

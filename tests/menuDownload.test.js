@@ -32,3 +32,30 @@ describe('full menu download content', () => {
     assert.equal('isSample' in sanitizeSection('menu', { meta: { isSample: true, currencySymbol: '₹' } }).meta, false)
   })
 })
+
+describe('menu popup photos content', () => {
+  it('ships with a Check menu button, an empty ordered photo list and no single header image', () => {
+    assert.equal(MENU.hero.buttonLabel, 'Check menu')
+    assert.deepEqual(MENU.hero.photos, [])
+    assert.equal('image' in MENU.hero, false)
+  })
+
+  it('accepts ordered menu photos and ignores the old single header image', () => {
+    const clean = sanitizeSection('menu', { hero: { buttonLabel: 'Open menu', alt: 'Menu pages', image: '/old.jpg', photos: [page(1), page(2)] } })
+    assert.equal('image' in clean.hero, false)
+    assert.equal(clean.hero.buttonLabel, 'Open menu')
+    assert.deepEqual(clean.hero.photos.map((p) => p.image.slice(-1)), ['1', '2'])
+
+    const merged = mergeContent(MENU, { hero: { alt: 'Saved description', image: '/old.jpg' } })
+    assert.equal(merged.hero.alt, 'Saved description')
+    assert.deepEqual(merged.hero.photos, [])
+  })
+
+  it('rejects unsafe menu photo links and more than 20 photos', () => {
+    assert.throws(() => sanitizeSection('menu', { hero: { photos: [{ image: 'javascript:alert(1)' }] } }), ContentError)
+    assert.throws(
+      () => sanitizeSection('menu', { hero: { photos: Array.from({ length: 21 }, (_, i) => page(i % 9)) } }),
+      ContentError,
+    )
+  })
+})

@@ -6,8 +6,8 @@ import { cn } from '@/lib/cn'
 const btn = 'inline-flex h-11 w-11 items-center justify-center text-primary transition-colors hover:bg-primary hover:text-cream disabled:pointer-events-none disabled:opacity-40'
 
 /** "Add" until the dish is in the cart, then a quantity stepper. */
-export default function Stepper({ id, name, disabled, className }) {
-  const { cart, setQty } = useCart()
+export default function Stepper({ id, name, disabled, className, onAdd }) {
+  const { cart, add, setQty } = useCart()
   const qty = cart[id] ?? 0
 
   if (qty === 0) {
@@ -16,7 +16,7 @@ export default function Stepper({ id, name, disabled, className }) {
         type="button"
         aria-label={`Add ${name} to your order`}
         disabled={disabled}
-        onClick={() => setQty(id, 1)}
+        onClick={() => { add(id, 1); onAdd?.() }}
         className={cn(
           'inline-flex h-11 items-center gap-2 rounded-[0.25rem] border border-primary/70 px-5 font-medium text-primary transition-colors duration-300 hover:bg-primary hover:text-cream active:translate-y-px disabled:pointer-events-none disabled:border-cocoa/20 disabled:text-cocoa-300',
           className,

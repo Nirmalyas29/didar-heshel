@@ -142,10 +142,11 @@ export const SECTIONS = [
     fields: {
       hero: {
         type: 'group',
-        label: 'Top of the Menu page',
+        label: 'Top of the Menu page (menu photos open in the "Check menu" popup, not directly on the page)',
         of: {
-          image: image('Menu header photo', WIDE),
+          buttonLabel: text('Popup button text', 40),
           alt: text('Photo description (for screen readers)', 160),
+          photos: { type: 'objects', label: 'Menu photo', max: 20, reorder: true, of: { image: menuPage('Menu photo') } },
         },
       },
       meta: {

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Seo } from '@/components/common'
 import { FeedbackPanel } from '@/components/feedback'
-import { CartButton, CartDrawer, DishModal, MenuCard, MenuDownload, MenuToolbar, WeekendSpecials } from '@/components/menu'
+import { DishModal, MenuCard, MenuDownload, MenuToolbar, MenuViewer, WeekendSpecials } from '@/components/menu'
 import { Button, Container, Section, SectionHeading, WhatsAppButton } from '@/components/ui'
 import { MENU } from '@/content/menu'
 import { filterDishes } from '@/lib/menu'
@@ -10,7 +10,6 @@ export function Component() {
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState('all')
   const [selected, setSelected] = useState(null) // { dish, category } shown in the popup
-  const [cartOpen, setCartOpen] = useState(false)
   const dishes = useMemo(() => filterDishes(MENU, { query, category }), [query, category])
   const groups = MENU.categories
     .map((c) => ({ category: c, items: dishes.filter((d) => d.categoryId === c.id) }))
@@ -22,17 +21,11 @@ export function Component() {
     <>
       <Seo title="Menu" description="Browse the Didar Heshel menu of traditional Bengali home-cooked food." />
       <section className="bg-alpona bg-surface py-12 sm:py-16">
-        <Container className={MENU.hero?.image ? 'grid items-center gap-8 lg:grid-cols-2 lg:gap-12' : 'max-w-3xl text-center'}>
-          <div>
-            <p lang="bn" className="animate-fade-up font-bengali text-2xl text-primary">{MENU.meta.eyebrow}</p>
-            <h1 className="animate-fade-up mt-2 text-6xl font-medium sm:text-7xl" style={{ animationDelay: '120ms' }}>Our Menu</h1>
-            <MenuDownload center={!MENU.hero?.image} />
-          </div>
-          {MENU.hero?.image && (
-            <div className="mx-auto aspect-[4/3] w-full max-w-2xl overflow-hidden rounded-card shadow-soft ring-1 ring-mustard/40">
-              <img src={MENU.hero.image} alt={MENU.hero.alt || ''} className="h-full w-full object-cover" fetchPriority="high" />
-            </div>
-          )}
+        <Container className="max-w-3xl text-center">
+          <p lang="bn" className="animate-fade-up font-bengali text-2xl text-primary">{MENU.meta.eyebrow}</p>
+          <h1 className="animate-fade-up mt-2 text-6xl font-medium sm:text-7xl" style={{ animationDelay: '120ms' }}>Our Menu</h1>
+          <MenuViewer className="mt-7" />
+          <MenuDownload center />
         </Container>
       </section>
 
@@ -88,11 +81,9 @@ export function Component() {
           dish={selected.dish}
           category={selected.category}
           onClose={() => setSelected(null)}
-          onOpenCart={() => { setSelected(null); setCartOpen(true) }}
+          onOpenCart={() => setSelected(null)}
         />
       )}
-      <CartButton onClick={() => setCartOpen(true)} />
-      {cartOpen && <CartDrawer onClose={() => setCartOpen(false)} />}
     </>
   )
 }

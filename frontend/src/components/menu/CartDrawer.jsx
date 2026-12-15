@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { Button, Icon } from '@/components/ui'
 import { MENU } from '@/content/menu'
+import { ROUTES } from '@/constants/routes'
 import { cartLines, formatMoney, MAX_QTY, priceLabel, summarize } from '@/lib/cart'
 import { useCart } from '@/lib/useCart'
 
@@ -13,6 +14,7 @@ export function CartButton({ onClick }) {
     <button
       type="button"
       onClick={onClick}
+      aria-label={`Open cart, ${count} ${count === 1 ? 'item' : 'items'}`}
       className="fixed bottom-5 right-5 z-40 flex items-center gap-2 rounded-full bg-primary px-5 py-3 font-medium text-white shadow-soft"
       style={{ marginBottom: 'env(safe-area-inset-bottom, 0px)' }}
     >
@@ -89,6 +91,9 @@ export default function CartDrawer({ onClose }) {
                 <span className="text-2xl font-medium">{formatMoney(total, symbol)}</span>
               </div>
               {unpriced > 0 && <p className="text-sm text-cocoa-400">{unpriced} item{unpriced > 1 ? 's' : ''} with price to be announced not included.</p>}
+              <Button to={ROUTES.cart} onClick={onClose} variant="secondary" className="w-full justify-center">
+                Review order
+              </Button>
               <button type="button" onClick={cart.clear} className="text-sm font-medium text-primary underline">Clear cart</button>
             </footer>
           </>

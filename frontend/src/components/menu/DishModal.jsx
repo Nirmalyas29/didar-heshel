@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Button, Icon } from '@/components/ui'
 import { AVAILABILITY, MENU } from '@/content/menu'
 import { MAX_QTY, priceLabel } from '@/lib/cart'
-import { useCart } from '@/lib/useCart'
+import { openCart, useCart } from '@/lib/useCart'
 
 /*
  * Dish popup: photo, names, description, price, quantity and a working "Add to cart".
@@ -11,10 +11,8 @@ import { useCart } from '@/lib/useCart'
  */
 export default function DishModal({ dish, category, onClose, onOpenCart }) {
   const ref = useRef(null)
-  const timer = useRef(0)
   const cart = useCart()
   const [qty, setQty] = useState(1)
-  const [added, setAdded] = useState(false)
   const [imageFailed, setImageFailed] = useState(false)
   const symbol = MENU.meta.currencySymbol
   const soldOut = dish.availability === 'soldOut'
@@ -24,14 +22,13 @@ export default function DishModal({ dish, category, onClose, onOpenCart }) {
     const el = ref.current
     if (el && !el.open) el.showModal()
     document.body.style.overflow = 'hidden'
-    return () => { document.body.style.overflow = ''; clearTimeout(timer.current) }
+    return () => { document.body.style.overflow = '' }
   }, [])
 
   function addToCart() {
     cart.add(dish.id, qty)
-    setAdded(true)
-    clearTimeout(timer.current)
-    timer.current = setTimeout(() => setAdded(false), 2000)
+    openCart()
+    onOpenCart?.()
   }
 
   return (
@@ -94,9 +91,9 @@ export default function DishModal({ dish, category, onClose, onOpenCart }) {
             )}
 
             <Button type="button" onClick={addToCart} disabled={soldOut} className="w-full justify-center">
-              <Icon name={added ? 'check' : 'bag'} className="h-5 w-5" />
-              {soldOut ? 'Sold out' : added ? 'Added to cart' : 'Add to cart'}
-              {!soldOut && typeof dish.price === 'number' && !added && <span>· {priceLabel(dish.price * qty, symbol)}</span>}
+              <Icon name="bag" className="h-5 w-5" />
+              {soldOut ? 'Sold out' : 'Add to cart'}
+              {!soldOut && typeof dish.price === 'number' && <span>· {priceLabel(dish.price * qty, symbol)}</span>}
             </Button>
 
             {inCart > 0 && (

@@ -18,8 +18,9 @@
  */
 export const MENU = {
   hero: {
-    image: null, // optional photo shown beside the Menu heading; uploaded from Admin → Menu
+    buttonLabel: 'Check menu', // opens the popup slideshow of the menu photos below
     alt: 'A Bengali meal from the Didar Heshel kitchen',
+    photos: [], // [{ image }] in order; shown only in the "Check menu" popup, uploaded from Admin → Menu
   },
   meta: {
     currencySymbol: '₹', // only used once a dish has a price
