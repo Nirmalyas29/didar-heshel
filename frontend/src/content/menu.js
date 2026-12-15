@@ -17,6 +17,10 @@
  *   sample        true while the dish is placeholder data
  */
 export const MENU = {
+  hero: {
+    image: null, // optional photo shown beside the Menu heading; uploaded from Admin → Menu
+    alt: 'A Bengali meal from the Didar Heshel kitchen',
+  },
   meta: {
     isSample: true,
     currencySymbol: '₹', // only used once a dish has a price
