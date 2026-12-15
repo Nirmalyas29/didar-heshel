@@ -19,14 +19,21 @@ export function Component() {
     <>
       <Seo title="Menu" description="Browse the Didar Heshel menu of traditional Bengali home-cooked food." />
       <section className="bg-alpona bg-surface py-12 sm:py-16">
-        <Container className="max-w-3xl text-center">
-          <p lang="bn" className="animate-fade-up font-bengali text-2xl text-primary">{MENU.meta.eyebrow}</p>
-          <h1 className="animate-fade-up mt-2 text-6xl font-medium sm:text-7xl" style={{ animationDelay: '120ms' }}>Our Menu</h1>
-          {MENU.meta.isSample && (
-            <p className="animate-fade-up mx-auto mt-7 max-w-xl border-y border-mustard/60 px-4 py-3 text-sm text-cocoa-400" style={{ animationDelay: '240ms' }}>
-              <span className="mr-2 text-[0.7rem] font-semibold tracking-[0.18em] text-mustard-darker uppercase">Sample menu</span>
-              Dishes, descriptions, prices and availability are placeholders until the final menu is added.
-            </p>
+        <Container className={MENU.hero?.image ? 'grid items-center gap-8 lg:grid-cols-2 lg:gap-12' : 'max-w-3xl text-center'}>
+          <div>
+            <p lang="bn" className="animate-fade-up font-bengali text-2xl text-primary">{MENU.meta.eyebrow}</p>
+            <h1 className="animate-fade-up mt-2 text-6xl font-medium sm:text-7xl" style={{ animationDelay: '120ms' }}>Our Menu</h1>
+            {MENU.meta.isSample && (
+              <p className="animate-fade-up mx-auto mt-7 max-w-xl border-y border-mustard/60 px-4 py-3 text-sm text-cocoa-400" style={{ animationDelay: '240ms' }}>
+                <span className="mr-2 text-[0.7rem] font-semibold tracking-[0.18em] text-mustard-darker uppercase">Sample menu</span>
+                Dishes, descriptions, prices and availability are placeholders until the final menu is added.
+              </p>
+            )}
+          </div>
+          {MENU.hero?.image && (
+            <div className="mx-auto aspect-[4/3] w-full max-w-2xl overflow-hidden rounded-card shadow-soft ring-1 ring-mustard/40">
+              <img src={MENU.hero.image} alt={MENU.hero.alt || ''} className="h-full w-full object-cover" fetchPriority="high" />
+            </div>
           )}
         </Container>
       </section>
