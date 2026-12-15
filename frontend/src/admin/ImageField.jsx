@@ -132,7 +132,7 @@ export default function ImageField({ id, label, value, size, maxLength, onChange
             />
             <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
               <Button type="button" size="sm" disabled={busy} onClick={() => inputRef.current?.click()}>
-                {value ? 'Replace photo' : 'Browse files'}
+                {value ? 'Choose another photo' : 'Choose photo from device'}
               </Button>
               {value && (
                 <Button
@@ -150,7 +150,7 @@ export default function ImageField({ id, label, value, size, maxLength, onChange
                 </Button>
               )}
             </div>
-            <p className="mt-2 text-sm text-cocoa/70">or drag an image here · common image formats are converted to WebP · up to 5 MB</p>
+            <p className="mt-2 text-sm text-cocoa/70">Or drag a photo here. Common image formats are converted to WebP (up to 5 MB).</p>
             <p className="text-sm text-cocoa/70">
               It is cropped to {size[0]}×{size[1]} and shrunk automatically.
             </p>
