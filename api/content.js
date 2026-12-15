@@ -13,8 +13,8 @@ export default async function handler(req, res) {
   }
   try {
     const overrides = await getOverrides()
-    // Content changes rarely, but must never be served stale to the person who just saved it.
-    res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=30, stale-while-revalidate=300')
+    // Admin edits should be visible on the next page load, including through Vercel's edge cache.
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate')
     return res.status(200).json({ overrides })
   } catch (error) {
     console.error('[content] read failed:', error?.code ?? error?.name ?? 'Error')
