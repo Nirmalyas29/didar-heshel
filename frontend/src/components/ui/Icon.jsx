@@ -3,6 +3,7 @@ import { cn } from '@/lib/cn'
 /* One stroke weight and one grid for every icon on the site. */
 const PATHS = {
   bag: <><path d="M5 8h14l-1 12H6L5 8Z" /><path d="M9 8V6.5a3 3 0 0 1 6 0V8" /></>,
+  download: <path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M5 19.5h14" />,
   arrow: <path d="M4 12h15m-5-5 5 5-5 5" />,
   plus: <path d="M12 5v14M5 12h14" />,
   minus: <path d="M5 12h14" />,

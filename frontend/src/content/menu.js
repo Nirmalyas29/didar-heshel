@@ -3,7 +3,7 @@
  * (same fields, loaded from a service instead of imported).
  *
  * SAMPLE DATA: every dish below is a placeholder (`sample: true`). Dish names, descriptions, the weekend-special
- * flags and availability are NOT real business information. Replace them, then set `meta.isSample` to false.
+ * flags and availability are NOT real business information. Replace them from Admin → Menu.
  *
  * dish fields
  *   id            unique, stable string
@@ -22,10 +22,13 @@ export const MENU = {
     alt: 'A Bengali meal from the Didar Heshel kitchen',
   },
   meta: {
-    isSample: true,
     currencySymbol: '₹', // only used once a dish has a price
     eyebrow: 'আমাদের মেনু', // small Bengali line above the /menu heading
     weekendEyebrow: 'সপ্তাহান্তের বিশেষ', // the weekend band on the menu page
+  },
+  fullMenu: {
+    buttonLabel: 'Download full menu',
+    pages: [], // [{ image }] in order; uploaded from Admin → Menu → Full menu download
   },
   categories: [
     { id: 'rice', name: 'Rice & Thalis', nameBn: 'ভাত ও থালি', motif: 'bowl', tone: 'mustard' },

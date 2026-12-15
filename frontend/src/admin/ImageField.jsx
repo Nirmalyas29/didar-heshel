@@ -27,7 +27,7 @@ async function problemWith(file) {
 
 const validLink = (value) => !value || value.startsWith('/') || /^https:\/\/\S+$/i.test(value)
 
-export default function ImageField({ id, label, value, size, maxLength, onChange, onBusy, onUploaded, className }) {
+export default function ImageField({ id, label, value, size, fit = false, maxLength, onChange, onBusy, onUploaded, className }) {
   const inputRef = useRef(null)
   const linkId = useId()
   const [stage, setStage] = useState('idle') // idle | preparing | uploading
@@ -57,7 +57,7 @@ export default function ImageField({ id, label, value, size, maxLength, onChange
     onBusy?.(true)
 
     try {
-      const { blob } = await imageToWebp(file, size)
+      const { blob } = await imageToWebp(file, size, { fit })
       setPreview(URL.createObjectURL(blob))
       setStage('uploading')
 
@@ -102,7 +102,7 @@ export default function ImageField({ id, label, value, size, maxLength, onChange
           style={{ aspectRatio: `${size[0]} / ${size[1]}` }}
         >
           {shown && broken !== shown ? (
-            <img src={shown} alt="" className="size-full object-cover" onError={() => setBroken(shown)} />
+            <img src={shown} alt="" className={fit ? 'size-full object-contain' : 'size-full object-cover'} onError={() => setBroken(shown)} />
           ) : (
             <span className="px-2">{shown ? 'Preview unavailable' : 'No photo yet'}</span>
           )}
@@ -152,7 +152,7 @@ export default function ImageField({ id, label, value, size, maxLength, onChange
             </div>
             <p className="mt-2 text-sm text-cocoa/70">Or drag a photo here. Common image formats are converted to WebP (up to 20 MB).</p>
             <p className="text-sm text-cocoa/70">
-              It is cropped to {size[0]}×{size[1]} and shrunk automatically.
+              {fit ? `The whole page is kept (no cropping) and shrunk to fit ${size[0]}×${size[1]}.` : `It is cropped to ${size[0]}×${size[1]} and shrunk automatically.`}
             </p>
           </div>
 

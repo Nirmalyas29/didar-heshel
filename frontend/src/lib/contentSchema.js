@@ -10,6 +10,7 @@
  *   url      '/images/x.jpg' or https://…  ('' allowed, meaning "not set"); with `size` it is a photo upload
  *   id       stable slug: a-z, 0-9 and dashes
  *   money    number of rupees, or null
+ *   number   plain number within `min`..`max` (`integer` for whole numbers); `nullable` allows empty
  *   bool     true / false
  *   enum     one of `values`
  *   list     array of one simple type (`of`)
@@ -30,6 +31,8 @@ const long = (label, max, extra = {}) => ({ type: 'long', label, max, ...extra }
 const TALL = [960, 1200] // 4:5
 const WIDE = [960, 720] // 4:3
 const SQUARE = [800, 800]
+// A whole menu page: shown uncropped, shrunk to fit this box.
+const menuPage = (label) => ({ type: 'url', label, max: 400, upload: true, size: [1600, 2200], fit: true })
 const image = (label, size, sizeAt) => ({ type: 'url', label, max: 400, upload: true, size, sizeAt })
 
 const photo = {
@@ -152,7 +155,14 @@ export const SECTIONS = [
           currencySymbol: text('Currency symbol', 4),
           eyebrow: text('Small Bengali line above the "Menu" heading', 60),
           weekendEyebrow: text('Bengali line on the weekend band in the menu', 60),
-          isSample: { type: 'bool', label: 'Show the "sample menu" banner' },
+        },
+      },
+      fullMenu: {
+        type: 'group',
+        label: 'Full menu download (visitors get every page with one click)',
+        of: {
+          buttonLabel: text('Button text', 40),
+          pages: { type: 'objects', label: 'Menu page', max: 12, reorder: true, of: { image: menuPage('Menu page image') } },
         },
       },
       categories: {
@@ -327,6 +337,43 @@ export const SECTIONS = [
     },
   },
   {
+    key: 'feedback',
+    label: 'Guest feedback',
+    description: 'The rating and sliding guest comments shown just above the footer on every page. Nothing is shown until you add at least one feedback.',
+    fields: {
+      heading: {
+        type: 'group',
+        label: 'Heading',
+        of: {
+          eyebrow: text('Small Bengali line above the heading', 60),
+          title: text('Heading', 120),
+        },
+      },
+      summary: {
+        type: 'group',
+        label: 'Overall rating (leave both empty to work them out from the feedback below)',
+        of: {
+          overall: { type: 'number', label: 'Overall rating out of 5, e.g. 4.8', min: 0, max: 5, nullable: true },
+          count: { type: 'number', label: 'Number of reviews to display, e.g. 126', min: 0, max: 1000000, integer: true, nullable: true },
+        },
+      },
+      items: {
+        type: 'objects',
+        label: 'Feedback',
+        key: 'id',
+        max: 30,
+        reorder: true,
+        of: {
+          id: { type: 'id', label: 'Short id (lowercase, dashes)', max: 40 },
+          name: text('Guest name', 80),
+          place: text('Place or occasion (optional)', 80, { nullable: true }),
+          rating: { type: 'number', label: 'Stars given (1 to 5)', min: 1, max: 5, integer: true },
+          text: long('What they wrote', 400),
+        },
+      },
+    },
+  },
+  {
     key: 'site',
     label: 'Contact & footer',
     description: 'Phone, email, address, hours and the WhatsApp number. These appear in the header, footer, contact page and every WhatsApp button.',
@@ -463,6 +510,18 @@ function sanitizeValue(node, value, path) {
       if (typeof number !== 'number' || !Number.isFinite(number) || number < 0 || number > 1_000_000) {
         throw new ContentError(`${path} must be a number between 0 and 10,00,000.`)
       }
+      return Math.round(number * 100) / 100
+    }
+    case 'number': {
+      if (value === null || value === '' || value === undefined) {
+        if (node.nullable) return null
+        throw new ContentError(`${path} needs a number.`)
+      }
+      const number = typeof value === 'string' ? Number(value) : value
+      if (typeof number !== 'number' || !Number.isFinite(number) || number < node.min || number > node.max) {
+        throw new ContentError(`${path} must be a number between ${node.min} and ${node.max}.`)
+      }
+      if (node.integer && !Number.isInteger(number)) throw new ContentError(`${path} must be a whole number.`)
       return Math.round(number * 100) / 100
     }
     case 'bool':

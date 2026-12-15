@@ -13,6 +13,7 @@ const box = 'mt-1 block w-full rounded-xl border border-cocoa/30 bg-white px-3 p
 const blank = (node) => {
   switch (node.type) {
     case 'money':
+    case 'number':
       return null
     case 'bool':
       return false
@@ -33,6 +34,13 @@ const newItem = (node) => {
   const item = Object.fromEntries(Object.entries(node.of).map(([key, child]) => [key, blank(child)]))
   if (node.key) item[node.key] = `${node.key}-${Math.random().toString(36).slice(2, 7)}`
   return item
+}
+
+/** The list with the entry at `index` swapped with its neighbour (`by` is -1 or 1). */
+const move = (items, index, by) => {
+  const next = [...items]
+  ;[next[index], next[index + by]] = [next[index + by], next[index]]
+  return next
 }
 
 const setAt = (source, path, value) => {
@@ -69,7 +77,7 @@ function Field({ node, path, value, onChange }) {
     case 'url': {
       const imageSize = node.upload ? (node.sizeAt?.[path.at(-2)] ?? node.size) : null
       if (imageSize) {
-        return <ImageField id={id} label={label} value={value} size={imageSize} maxLength={node.max} onChange={onChange} onBusy={setBusy} onUploaded={track} className={box} />
+        return <ImageField id={id} label={label} value={value} size={imageSize} fit={node.fit} maxLength={node.max} onChange={onChange} onBusy={setBusy} onUploaded={track} className={box} />
       }
       return (
         <label className="block">
@@ -96,6 +104,23 @@ function Field({ node, path, value, onChange }) {
             step="0.01"
             value={value ?? ''}
             placeholder="blank shows “to be confirmed”"
+            onChange={(e) => onChange(e.target.value === '' ? null : Number(e.target.value))}
+            className={box}
+          />
+        </label>
+      )
+    case 'number':
+      return (
+        <label className="block">
+          <span className="font-medium">{label}</span>
+          <input
+            id={id}
+            type="number"
+            min={node.min}
+            max={node.max}
+            step={node.integer ? 1 : 0.1}
+            value={value ?? ''}
+            placeholder={node.nullable ? 'optional' : ''}
             onChange={(e) => onChange(e.target.value === '' ? null : Number(e.target.value))}
             className={box}
           />
@@ -172,9 +197,21 @@ function Field({ node, path, value, onChange }) {
                     {node.label} {index + 1}
                     {node.key && item[node.key] ? ` · ${item[node.key]}` : ''}
                   </span>
-                  <Button variant="ghost" size="sm" onClick={() => onChange(items.filter((_, i) => i !== index))}>
-                    Remove
-                  </Button>
+                  <div className="flex items-center gap-1">
+                    {node.reorder && (
+                      <>
+                        <Button variant="ghost" size="sm" disabled={index === 0} aria-label={`Move ${node.label.toLowerCase()} ${index + 1} up`} onClick={() => onChange(move(items, index, -1))}>
+                          Move up
+                        </Button>
+                        <Button variant="ghost" size="sm" disabled={index === items.length - 1} aria-label={`Move ${node.label.toLowerCase()} ${index + 1} down`} onClick={() => onChange(move(items, index, 1))}>
+                          Move down
+                        </Button>
+                      </>
+                    )}
+                    <Button variant="ghost" size="sm" onClick={() => onChange(items.filter((_, i) => i !== index))}>
+                      Remove
+                    </Button>
+                  </div>
                 </div>
                 <div className="mt-2 space-y-3">
                   {Object.entries(node.of).map(([key, child]) => (

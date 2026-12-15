@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Seo } from '@/components/common'
-import { MenuCard, MenuToolbar, WeekendSpecials } from '@/components/menu'
+import { FeedbackPanel } from '@/components/feedback'
+import { CartButton, CartDrawer, DishModal, MenuCard, MenuDownload, MenuToolbar, WeekendSpecials } from '@/components/menu'
 import { Button, Container, Section, SectionHeading, WhatsAppButton } from '@/components/ui'
 import { MENU } from '@/content/menu'
 import { filterDishes } from '@/lib/menu'
@@ -8,6 +9,8 @@ import { filterDishes } from '@/lib/menu'
 export function Component() {
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState('all')
+  const [selected, setSelected] = useState(null) // { dish, category } shown in the popup
+  const [cartOpen, setCartOpen] = useState(false)
   const dishes = useMemo(() => filterDishes(MENU, { query, category }), [query, category])
   const groups = MENU.categories
     .map((c) => ({ category: c, items: dishes.filter((d) => d.categoryId === c.id) }))
@@ -23,12 +26,7 @@ export function Component() {
           <div>
             <p lang="bn" className="animate-fade-up font-bengali text-2xl text-primary">{MENU.meta.eyebrow}</p>
             <h1 className="animate-fade-up mt-2 text-6xl font-medium sm:text-7xl" style={{ animationDelay: '120ms' }}>Our Menu</h1>
-            {MENU.meta.isSample && (
-              <p className="animate-fade-up mx-auto mt-7 max-w-xl border-y border-mustard/60 px-4 py-3 text-sm text-cocoa-400" style={{ animationDelay: '240ms' }}>
-                <span className="mr-2 text-[0.7rem] font-semibold tracking-[0.18em] text-mustard-darker uppercase">Sample menu</span>
-                Dishes, descriptions, prices and availability are placeholders until the final menu is added.
-              </p>
-            )}
+            <MenuDownload center={!MENU.hero?.image} />
           </div>
           {MENU.hero?.image && (
             <div className="mx-auto aspect-[4/3] w-full max-w-2xl overflow-hidden rounded-card shadow-soft ring-1 ring-mustard/40">
@@ -56,7 +54,19 @@ export function Component() {
                   <span lang="bn" className="font-bengali text-2xl font-normal text-primary">{c.nameBn}</span>
                 </h2>
                 <ul className="mt-7 grid gap-6 sm:grid-cols-2 xl:grid-cols-3 lg:mt-0">
-                  {items.map((dish) => <li key={dish.id}><MenuCard dish={dish} category={c} /></li>)}
+                  {items.map((dish) => (
+                    <li key={dish.id} className="group relative">
+                      <MenuCard dish={dish} category={c} />
+                      {/* Covers the whole card: one click / Enter opens the dish popup. */}
+                      <button
+                        type="button"
+                        onClick={() => setSelected({ dish, category: c })}
+                        aria-haspopup="dialog"
+                        aria-label={`View ${dish.nameEn}`}
+                        className="absolute inset-0 z-10 cursor-pointer rounded-card focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                      />
+                    </li>
+                  ))}
                 </ul>
               </section>
             ))}
@@ -69,6 +79,20 @@ export function Component() {
         <p className="mt-3 text-lg text-cocoa-400">Message us on WhatsApp.</p>
         <WhatsAppButton size="lg" className="mt-7" />
       </Section>
+
+      <FeedbackPanel />
+
+      {selected && (
+        <DishModal
+          key={selected.dish.id}
+          dish={selected.dish}
+          category={selected.category}
+          onClose={() => setSelected(null)}
+          onOpenCart={() => { setSelected(null); setCartOpen(true) }}
+        />
+      )}
+      <CartButton onClick={() => setCartOpen(true)} />
+      {cartOpen && <CartDrawer onClose={() => setCartOpen(false)} />}
     </>
   )
 }

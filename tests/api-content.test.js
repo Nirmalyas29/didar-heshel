@@ -11,6 +11,7 @@ import { MENU } from '../frontend/src/content/menu.js'
 import { HOME } from '../frontend/src/content/home.js'
 import { STORY } from '../frontend/src/content/story.js'
 import { CONTACT } from '../frontend/src/content/contact.js'
+import { FEEDBACK } from '../frontend/src/content/feedback.js'
 import { call, orderBody, setupEnv } from './helpers/api.js'
 import { startFakeDb } from './helpers/fakeDb.js'
 
@@ -30,7 +31,7 @@ const cookie = () => sessionCookie().split(';')[0]
 const signedIn = (options = {}) => call(adminContent, { ...options, headers: { cookie: cookie(), ...options.headers } })
 const save = (key, value) => signedIn({ method: 'PUT', body: { key, value } })
 
-const DEFAULTS = { home: HOME, menu: MENU, story: STORY, contact: CONTACT }
+const DEFAULTS = { home: HOME, menu: MENU, story: STORY, contact: CONTACT, feedback: FEEDBACK }
 
 /** Paths the admin offers that the built-in content does not have; an empty list means the form is complete. */
 function missingFields(fields, value, path) {

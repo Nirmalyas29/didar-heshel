@@ -1,5 +1,6 @@
 /*
- * Turns a picked photo into a small WebP cropped to the shape of its slot.
+ * Turns a picked photo into a small WebP cropped to the shape of its slot, or, in `fit` mode (menu pages),
+ * the whole picture shrunk to fit inside the box without cropping and kept sharp enough to read small print.
  * It all happens in the browser, so the server never handles the large original.
  *
  * Two converters are downloaded from jsDelivr only when a file needs them (versions pinned):
@@ -12,6 +13,8 @@ const WEBP_ENCODER = 'https://cdn.jsdelivr.net/npm/@jsquash/webp@1.5.0/codec/enc
 const TARGET_BYTES = 300 * 1024
 const MAX_INPUT_BYTES = 20 * 1024 * 1024
 const QUALITIES = [82, 72, 62, 52]
+const FIT_TARGET_BYTES = 1_200_000 // the server accepts up to 1.5 MB
+const FIT_QUALITIES = [92, 86, 78, 68]
 
 function loadImage(blob) {
   return new Promise((resolve, reject) => {
@@ -80,14 +83,34 @@ async function encode(canvas, quality) {
   return blob?.type === 'image/webp' ? blob : encodeWithWasm(canvas, quality)
 }
 
-/** @returns {Promise<{ blob: Blob, width: number, height: number }>} centre-cropped to width:height, never enlarged. */
-export async function imageToWebp(file, [width, height]) {
+/** The whole picture, scaled down (never up) to fit inside width × height. */
+async function fitToBox(img, sourceWidth, sourceHeight, width, height) {
+  const scale = Math.min(1, width / sourceWidth, height / sourceHeight)
+  const canvas = document.createElement('canvas')
+  for (let outWidth = Math.max(1, Math.round(sourceWidth * scale)); ; outWidth = Math.round(outWidth * 0.85)) {
+    canvas.width = outWidth
+    canvas.height = Math.max(1, Math.round((outWidth * sourceHeight) / sourceWidth))
+    const context = canvas.getContext('2d')
+    context.imageSmoothingQuality = 'high'
+    context.drawImage(img, 0, 0, canvas.width, canvas.height)
+    for (const quality of FIT_QUALITIES) {
+      const blob = await encode(canvas, quality)
+      if (blob.size <= FIT_TARGET_BYTES || (quality === FIT_QUALITIES.at(-1) && outWidth <= 600)) {
+        return { blob, width: canvas.width, height: canvas.height }
+      }
+    }
+  }
+}
+
+/** @returns {Promise<{ blob: Blob, width: number, height: number }>} centre-cropped to width:height, never enlarged. With `fit`, not cropped at all. */
+export async function imageToWebp(file, [width, height], { fit = false } = {}) {
   if (file.size > MAX_INPUT_BYTES) throw new Error('That file is larger than 20 MB.')
   const { img, release } = await open(file)
   try {
     // An SVG may not declare a size of its own.
     const sourceWidth = img.naturalWidth || width
     const sourceHeight = img.naturalHeight || height
+    if (fit) return await fitToBox(img, sourceWidth, sourceHeight, width, height)
     const ratio = width / height
     const cropWidth = Math.min(sourceWidth, sourceHeight * ratio)
     const cropHeight = cropWidth / ratio
