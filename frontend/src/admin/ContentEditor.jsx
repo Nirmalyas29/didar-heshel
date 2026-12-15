@@ -10,6 +10,18 @@ import { apiClient } from '@/services'
  * the form can never offer something the site cannot store.
  */
 const box = 'mt-1 block w-full rounded-xl border border-cocoa/30 bg-white px-3 py-2'
+const IMAGE_FIELD_HINT = /(?:image|photo|picture|portrait|avatar|banner|cover|thumbnail|logo|hero)/i
+
+function imageSizeFor(node, path, label) {
+  const configuredSize = node.sizeAt?.[path.at(-2)] ?? node.size
+  if (configuredSize) return configuredSize
+
+  const context = [label, ...path.filter((part) => typeof part === 'string')].join(' ')
+  if (!IMAGE_FIELD_HINT.test(context)) return null
+  if (/(?:portrait|avatar)/i.test(context)) return [900, 1200]
+  if (/(?:banner|cover|hero)/i.test(context)) return [1600, 900]
+  return [1200, 900]
+}
 
 const blank = (node) => {
   switch (node.type) {
@@ -51,6 +63,7 @@ function Field({ node, path, value, onChange }) {
   const { setBusy, track } = useContext(EditorContext)
   const label = node.label ?? path[path.length - 1]
   const id = `f-${path.join('-')}`
+
   switch (node.type) {
     case 'text':
       return (
@@ -66,9 +79,10 @@ function Field({ node, path, value, onChange }) {
           <textarea id={id} rows={3} value={value ?? ''} maxLength={node.max} onChange={(e) => onChange(e.target.value)} className={box} />
         </label>
       )
-    case 'url':
-      if (node.size) {
-        return <ImageField id={id} label={label} value={value} size={node.sizeAt?.[path.at(-2)] ?? node.size} maxLength={node.max} onChange={onChange} onBusy={setBusy} onUploaded={track} className={box} />
+    case 'url': {
+      const imageSize = imageSizeFor(node, path, label)
+      if (imageSize) {
+        return <ImageField id={id} label={label} value={value} size={imageSize} maxLength={node.max} onChange={onChange} onBusy={setBusy} onUploaded={track} className={box} />
       }
       return (
         <label className="block">
@@ -76,6 +90,7 @@ function Field({ node, path, value, onChange }) {
           <input id={id} value={value ?? ''} maxLength={node.max} placeholder="/images/photo.jpg or https://…" onChange={(e) => onChange(e.target.value)} className={box} />
         </label>
       )
+    }
     case 'id':
       return (
         <label className="block">
@@ -207,8 +222,11 @@ export default function ContentEditor({ section, value, customized, onSaved, onR
   const [note, setNote] = useState('')
   const [saving, setSaving] = useState(false)
   const [uploading, setUploading] = useState(false)
-  const [uploaded] = useState(() => new Set()) // photos uploaded in this editing session, saved or not
-  const [editor] = useState(() => ({ setBusy: setUploading, track: (url) => imageIds(url).forEach((id) => uploaded.add(id)) }))
+  const [uploaded] = useState(() => new Set())
+  const [editor] = useState(() => ({
+    setBusy: setUploading,
+    track: (url) => imageIds(url).forEach((id) => uploaded.add(id)),
+  }))
 
   const save = async () => {
     setError('')
@@ -216,7 +234,6 @@ export default function ContentEditor({ section, value, customized, onSaved, onR
     setSaving(true)
     try {
       const data = await apiClient.put('/admin-content', { key: section.key, value: draft })
-      // Photos that were replaced, removed or uploaded but never used are now garbage. The server keeps any still in use.
       const kept = imageIds(data.value)
       const stale = [...imageIds(value), ...uploaded].filter((id) => !kept.has(id))
       uploaded.clear()
