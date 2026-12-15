@@ -12,6 +12,7 @@ export function startFakeDb() {
     history: [],
     admins: [],
     content: [],
+    images: [],
     log: [], // every statement, in order: { sql, params }
     released: [], // the argument of every client.release()
     failures: [], // [regex, error] pairs
@@ -66,6 +67,18 @@ export function startFakeDb() {
       if (existing) existing.password_hash = password_hash
       else db.admins.push({ id, password_hash })
       return result([])
+    } else if (sql.startsWith('INSERT INTO images')) {
+      const [id, bytes] = params
+      if (!db.images.some((i) => i.id === id)) db.images.push({ id, bytes })
+      return result([])
+    } else if (sql.startsWith('SELECT bytes FROM images')) return { rows: db.images.filter((i) => i.id === params[0]).map((i) => ({ bytes: i.bytes })), rowCount: 0 }
+    else if (sql.startsWith('DELETE FROM images')) {
+      // Mirrors the NOT EXISTS clause: a photo that saved content still mentions is kept.
+      const needle = params[1].replaceAll('%', '')
+      const used = db.content.some((c) => JSON.stringify(c.value).includes(needle))
+      const before = db.images.length
+      if (!used) db.images = db.images.filter((i) => i.id !== params[0])
+      return { rows: [], rowCount: before - db.images.length }
     } else if (sql.startsWith('SELECT key, value FROM site_content')) return result(db.content)
     else if (sql.startsWith('INSERT INTO site_content')) {
       const [key, value] = params
