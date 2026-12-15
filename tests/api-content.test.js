@@ -98,6 +98,17 @@ describe('GET /api/content', () => {
     db.content.push({ key: 'site', value: { contact: { phone: '+91 98300 00000' } } })
     assert.deepEqual((await call(content)).body.overrides, { site: { contact: { phone: '+91 98300 00000' } } })
   })
+
+  it('updates the English brand spelling in saved content without rewriting the database', async () => {
+    db.content.push({
+      key: 'site',
+      value: { name: { en: 'Didar Heshel' }, description: 'DIDAR HESHEL and didar-heshel-kitchen' },
+    })
+    const res = await call(content)
+    assert.equal(res.body.overrides.site.name.en, 'Didar Hensel')
+    assert.equal(res.body.overrides.site.description, 'DIDAR HENSEL and didar-hensel-kitchen')
+    assert.equal(db.content[0].value.name.en, 'Didar Heshel')
+  })
 })
 
 describe('admin content editing', () => {
@@ -112,6 +123,12 @@ describe('admin content editing', () => {
     assert.equal(res.statusCode, 200)
     assert.deepEqual(res.body.value, { contact: { phone: '+91 98300 00000' } })
     assert.deepEqual((await call(content)).body.overrides.site.contact.phone, '+91 98300 00000')
+  })
+
+  it('saves the English brand spelling as Didar Hensel', async () => {
+    const res = await save('site', { name: { en: 'Didar Heshel' } })
+    assert.equal(res.statusCode, 200)
+    assert.equal(res.body.value.name.en, 'Didar Hensel')
   })
 
   it('answers 422 with the field that is wrong', async () => {

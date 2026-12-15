@@ -32,7 +32,7 @@ export function validateEnquiry(v, now = new Date()) {
 /** Plain-text summary the visitor can send themselves on WhatsApp. */
 export function enquiryText(v, occasionLabel) {
   return [
-    'Catering enquiry for Didar Heshel',
+    'Catering enquiry for Didar Hensel',
     `Name: ${v.name.trim()}`,
     `Phone: ${v.phone.trim()}`,
     `Event date: ${v.date.split('-').reverse().join('/')}`,

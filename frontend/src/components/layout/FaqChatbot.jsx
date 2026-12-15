@@ -11,7 +11,7 @@ import { whatsappUrl } from '@/lib/whatsapp'
  * panel ("Contact page" > Common questions) and the contact details saved under "Contact & footer", so
  * editing those there changes what the bot says. Anything it cannot answer is passed on to WhatsApp.
  */
-const GREETING = { from: 'bot', text: 'Namaskar! Ask me a question about Didar Heshel, or tap one below.' }
+const GREETING = { from: 'bot', text: 'Namaskar! Ask me a question about Didar Hensel, or tap one below.' }
 
 const actionClass =
   'inline-flex items-center rounded-full bg-primary px-4 py-1.5 text-sm font-medium text-cream transition-colors hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mustard'
@@ -58,12 +58,12 @@ export default function FaqChatbot({ raised = false }) {
       {open && (
         <section
           role="dialog"
-          aria-label="Ask Didar Heshel"
+          aria-label="Ask Didar Hensel"
           className="flex w-[min(22rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-mustard/50 bg-cream shadow-lifted"
         >
           <header className="flex items-center justify-between gap-3 bg-secondary px-4 py-3 text-cream">
             <div>
-              <p className="font-semibold">Ask Didar Heshel</p>
+              <p className="font-semibold">Ask Didar Hensel</p>
               <p lang="bn" className="font-bengali text-sm text-mustard-300">
                 প্রশ্নোত্তর
               </p>
@@ -81,7 +81,7 @@ export default function FaqChatbot({ raised = false }) {
                 <div className={`max-w-[85%] rounded-2xl px-3.5 py-2 text-[0.95rem] leading-snug ${m.from === 'you' ? 'rounded-br-sm bg-primary text-cream' : 'rounded-bl-sm bg-white text-cocoa'}`}>
                   <p>{m.text}</p>
                   {m.action === 'whatsapp' && (
-                    <a href={whatsappUrl(`Hello Didar Heshel, I have a question: ${m.asked ?? ''}`)} target="_blank" rel="noopener noreferrer" className={`${actionClass} mt-2`}>
+                    <a href={whatsappUrl(`Hello Didar Hensel, I have a question: ${m.asked ?? ''}`)} target="_blank" rel="noopener noreferrer" className={`${actionClass} mt-2`}>
                       Ask on WhatsApp
                     </a>
                   )}

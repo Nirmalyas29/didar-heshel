@@ -3,7 +3,7 @@ import { ROUTES } from '@/constants/routes'
 /** Brand + site-wide content. Edit here, not inside components. */
 export const SITE = {
   name: {
-    en: 'Didar Heshel',
+    en: 'Didar Hensel',
     bn: 'দিদার হেঁশেল',
   },
   // From the logo artwork.
@@ -11,11 +11,11 @@ export const SITE = {
   // Placeholder copy — replace once the brand voice is finalised.
   tagline: 'Traditional Bengali cooking, from our kitchen to your table.',
   description:
-    'Didar Heshel (দিদার হেঁশেল) — a premium Bengali cloud kitchen rooted in heritage recipes.',
+    'Didar Hensel (দিদার হেঁশেল) — a premium Bengali cloud kitchen rooted in heritage recipes.',
   // Contact details and social links. While a value is empty (''), the footer shows "To be added".
   contact: {
     whatsappNumber: '918777034716', // digits only, with country code and no "+" (e.g. 91XXXXXXXXXX)
-    whatsappMessage: "Hello Didar Heshel, I'd like to place an order.",
+    whatsappMessage: "Hello Didar Hensel, I'd like to place an order.",
     phone: '',
     email: '',
     address: '',

@@ -35,7 +35,7 @@ export default function MenuDownload({ center = false }) {
     for (const [i, url] of pages.entries()) {
       setStatus({ busy: true, text: pages.length > 1 ? `Downloading page ${i + 1} of ${pages.length}…` : 'Downloading…', failed: [] })
       try {
-        await save(url, pages.length > 1 ? `didar-heshel-menu-page-${i + 1}` : 'didar-heshel-menu')
+        await save(url, pages.length > 1 ? `didar-hensel-menu-page-${i + 1}` : 'didar-hensel-menu')
       } catch {
         failed.push({ url, page: i + 1 })
       }

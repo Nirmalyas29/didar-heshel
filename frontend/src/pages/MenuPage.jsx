@@ -20,7 +20,7 @@ export function Component() {
 
   return (
     <>
-      <Seo title="Menu" description="Browse the Didar Heshel menu of traditional Bengali home-cooked food." />
+      <Seo title="Menu" description="Browse the Didar Hensel menu of traditional Bengali home-cooked food." />
       <section className="bg-alpona bg-surface py-12 sm:py-16">
         <Container className="max-w-3xl text-center">
           <p lang="bn" className="animate-fade-up font-bengali text-2xl text-primary">{MENU.meta.eyebrow}</p>

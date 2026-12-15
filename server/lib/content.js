@@ -5,6 +5,21 @@ import { MENU } from '../../frontend/src/content/menu.js'
 import { orderableMenu } from '../../frontend/src/lib/homeMenu.js'
 import { mergeContent, sanitizeSection } from '../../frontend/src/lib/contentSchema.js'
 
+// Saved content from before the English brand spelling changed may still say the
+// old name. It is fixed as it is read, without rewriting the database unless an
+// admin saves that section again.
+const OLD_BRAND = /heshel/gi
+const fixBrand = (value) =>
+  typeof value === 'string'
+    ? value.replace(OLD_BRAND, (word) => (word === word.toUpperCase() ? 'HENSEL' : word === word.toLowerCase() ? 'hensel' : 'Hensel'))
+    : value
+function fixBrandDeep(value) {
+  if (typeof value === 'string') return fixBrand(value)
+  if (Array.isArray(value)) return value.map(fixBrandDeep)
+  if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, fixBrandDeep(item)]))
+  return value
+}
+
 /*
  * Site content lives in one row per section. The public site reads it, and so does
  * the ordering API: a price edited in the admin panel must be the price a customer
@@ -14,7 +29,7 @@ import { mergeContent, sanitizeSection } from '../../frontend/src/lib/contentSch
 export async function getOverrides() {
   try {
     const { rows } = await query('SELECT key, value FROM site_content')
-    return Object.fromEntries(rows.map((row) => [row.key, row.value]))
+    return Object.fromEntries(rows.map((row) => [row.key, fixBrandDeep(row.value)]))
   } catch (error) {
     if (!isMissingTable(error)) throw error
     await ensureSchema()
@@ -33,7 +48,7 @@ export async function getMenu() {
 }
 
 export async function saveSection(key, value, actor = 'admin') {
-  const clean = sanitizeSection(key, value)
+  const clean = fixBrandDeep(sanitizeSection(key, value))
   await ensureSchema()
   await query(
     `INSERT INTO site_content (key, value, updated_by) VALUES ($1, $2, $3)

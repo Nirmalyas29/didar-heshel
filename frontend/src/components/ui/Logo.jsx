@@ -4,7 +4,7 @@ import { SITE } from '@/config/site'
 import { ROUTES } from '@/constants/routes'
 import { cn } from '@/lib/cn'
 
-/** The Didar Heshel logo as a circular badge (the logo's own background colour fills the circle). */
+/** The Didar Hensel logo as a circular badge (the logo's own background colour fills the circle). */
 export function LogoMark({ className, alt = '' }) {
   return (
     <span className={cn('inline-flex h-11 w-11 shrink-0 overflow-hidden rounded-full bg-[#f7d898] ring-1 ring-mustard/60', className)}>

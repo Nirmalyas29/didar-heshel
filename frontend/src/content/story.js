@@ -13,7 +13,7 @@ export const STORY = {
   hero: {
     titleBn: 'যাঁর হাতে আমাদের হেঁশেল',
     title: 'Meet the woman behind our kitchen',
-    lede: 'She is our aunt, more than seventy years old, and the heart of Didar Heshel.',
+    lede: 'She is our aunt, more than seventy years old, and the heart of Didar Hensel.',
     intro: null,
     introPrompt: 'Who she is to the family, in two or three sentences.',
     portrait: { src: null, alt: 'Portrait of our aunt', label: 'Her portrait', hint: 'Upright photo, 4:5, soft daylight' },

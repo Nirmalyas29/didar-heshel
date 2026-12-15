@@ -1,4 +1,4 @@
-# Didar Heshel — Frontend
+# Didar Hensel — Frontend
 
 React 19 · Vite · Tailwind CSS 4 · React Router 7
 

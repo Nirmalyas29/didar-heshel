@@ -38,7 +38,7 @@ export default function Hero() {
             <Photo src={image} alt="" priority motif="handi" tone="clay" />
           </div>
           <LogoMark
-            alt="Didar Heshel — Bengali cuisine"
+            alt="Didar Hensel — Bengali cuisine"
             className="absolute -bottom-8 -left-3 h-28 w-28 shadow-lifted ring-4 ring-surface sm:-left-10 sm:h-36 sm:w-36"
           />
         </div>

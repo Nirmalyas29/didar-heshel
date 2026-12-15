@@ -19,7 +19,7 @@
 export const MENU = {
   hero: {
     buttonLabel: 'Check menu', // opens the popup slideshow of the menu photos below
-    alt: 'A Bengali meal from the Didar Heshel kitchen',
+    alt: 'A Bengali meal from the Didar Hensel kitchen',
     photos: [], // [{ image }] in order; shown only in the "Check menu" popup, uploaded from Admin → Menu
   },
   meta: {

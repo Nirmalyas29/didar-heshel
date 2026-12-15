@@ -5,7 +5,7 @@ import { addItem, removeItem, sanitizeItems, setQty } from './cart'
  * Tiny shared store: every component using useCart() sees the same cart, and it survives reloads and other tabs.
  * It stores [{ id, qty }]; the older object-map cart (`dh-cart`) is read once and migrated.
  */
-const KEY = 'didar-heshel-cart'
+const KEY = 'didar-hensel-cart'
 const LEGACY_KEY = 'dh-cart'
 const EMPTY = []
 const listeners = new Set()

@@ -22,15 +22,11 @@ function StarRow({ className }) {
   )
 }
 
-/** Stars filled to `value` out of 5, including fractions (4.8 fills 96%). */
-function Stars({ value }) {
-  const percent = (Math.max(0, Math.min(5, value)) / 5) * 100
+/** Every guest feedback card shows five filled stars, whatever rating was entered. */
+function Stars() {
   return (
-    <span role="img" aria-label={`${value} out of 5 stars`} className="relative inline-flex">
-      <StarRow className="text-mustard/30" />
-      <span className="absolute inset-y-0 left-0 overflow-hidden" style={{ width: `${percent}%` }}>
-        <StarRow className="text-mustard" />
-      </span>
+    <span role="img" aria-label="5 out of 5 stars" className="relative inline-flex">
+      <StarRow className="text-mustard" />
     </span>
   )
 }
@@ -77,7 +73,7 @@ export default function FeedbackPanel() {
                 <span className="text-7xl font-medium leading-none">{overall.toFixed(1)}</span>
                 <span className="ml-1 text-2xl text-cocoa-400">/5</span>
               </p>
-              <div className="mt-3"><Stars value={overall} /></div>
+              <div className="mt-3"><Stars /></div>
               {count > 0 && <p className="mt-2 text-cocoa-400">Based on {count.toLocaleString('en-IN')} review{count === 1 ? '' : 's'}</p>}
             </div>
           )}
@@ -94,7 +90,7 @@ export default function FeedbackPanel() {
             {items.map((item) => (
               <li key={item.id} className="w-[85%] shrink-0 snap-start sm:w-[calc(50%-0.75rem)]">
                 <figure className="flex h-full flex-col gap-4 rounded-card bg-surface p-6 shadow-soft ring-1 ring-mustard/40">
-                  <Stars value={item.rating} />
+                  <Stars />
                   <blockquote className="flex-1 whitespace-pre-line text-cocoa-400">“{item.text}”</blockquote>
                   <figcaption>
                     <span className="block font-medium">{item.name}</span>

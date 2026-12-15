@@ -16,7 +16,7 @@ export function Component() {
 
   return (
     <>
-      <Seo title="Our Story" description="Meet the woman behind the Didar Heshel kitchen." />
+      <Seo title="Our Story" description="Meet the woman behind the Didar Hensel kitchen." />
 
       {/* Portrait */}
       <section className="bg-alpona bg-surface">

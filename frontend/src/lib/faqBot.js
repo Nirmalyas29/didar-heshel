@@ -31,7 +31,7 @@ const ask = (text) => ({ text, action: 'whatsapp' })
 function topicAnswer(id, contact = {}) {
   switch (id) {
     case 'hello':
-      return { text: 'Namaskar! I can answer common questions about Didar Heshel. Pick one below or type your own.' }
+      return { text: 'Namaskar! I can answer common questions about Didar Hensel. Pick one below or type your own.' }
     case 'thanks':
       return { text: 'You are welcome! Ask anything else whenever you like.' }
     case 'hours':

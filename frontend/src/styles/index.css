@@ -1,7 +1,7 @@
 @import 'tailwindcss';
 
 /*
- * Didar Heshel design tokens.
+ * Didar Hensel design tokens.
  * Everything visual (colour, type, radius, shadow, motion) is defined here once
  * and consumed through Tailwind utilities, e.g. `bg-terracotta`, `text-cocoa`,
  * `font-display`, `shadow-soft`.

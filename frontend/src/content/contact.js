@@ -14,14 +14,14 @@ export const CONTACT = {
     title: 'Food enquiries',
     text: 'Ask about a dish, check what is available, or talk about an order.',
     cta: 'Ask on WhatsApp',
-    message: "Hello Didar Heshel, I have a question about your food.",
+    message: "Hello Didar Hensel, I have a question about your food.",
   },
   catering: {
     eyebrow: 'অনুষ্ঠান',
     title: 'Occasion catering',
     text: 'Tell us about the day, the people and the place.',
     confirm: 'Sending an enquiry does not make a booking. Menu, price, delivery and availability will be confirmed with you personally.',
-    message: "Hello Didar Heshel, I'd like to ask about catering for an occasion.",
+    message: "Hello Didar Hensel, I'd like to ask about catering for an occasion.",
   },
   occasions: [
     { id: 'birthday', label: 'Birthday', bn: 'জন্মদিন' },

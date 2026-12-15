@@ -39,7 +39,7 @@ export const HOME = {
     image: null,
     paragraphs: [
       'In a Bengali home, Sunday lunch is the meal the whole week leans towards: a long table, familiar flavours and no one in a hurry.',
-      'Didar Heshel is our way of bringing that feeling to your table.',
+      'Didar Hensel is our way of bringing that feeling to your table.',
     ],
   },
   catering: {
@@ -47,7 +47,7 @@ export const HOME = {
     title: 'Cooking for a celebration?',
     text: 'Tell us about your occasion on WhatsApp.',
     cta: 'Enquire about catering',
-    message: "Hello Didar Heshel, I'd like to ask about catering for an occasion.",
+    message: "Hello Didar Hensel, I'd like to ask about catering for an occasion.",
   },
   order: {
     title: 'Ready to order?',
