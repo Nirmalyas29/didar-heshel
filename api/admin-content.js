@@ -4,7 +4,7 @@ import { ContentError, sectionByKey } from '../frontend/src/lib/contentSchema.js
 import { readJson, send } from '../server/lib/http.js'
 
 /**
- * GET    — the saved sections, read fresh (no cache) for the editing screens.
+ * GET    — the saved sections for the editing screens.
  * PUT    — { key, value } save one section.
  * DELETE — ?key= drop the saved version, restoring the copy built into the site.
  */
@@ -12,7 +12,7 @@ export default async function handler(req, res) {
   if (!isAdmin(req)) return send(res, 401, { message: 'Please sign in.' })
 
   try {
-    if (req.method === 'GET') return send(res, 200, { overrides: await getOverrides({ fresh: true }) })
+    if (req.method === 'GET') return send(res, 200, { overrides: await getOverrides() })
 
     if (req.method === 'PUT') {
       const body = await readJson(req, 200_000)
