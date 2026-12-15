@@ -5,27 +5,22 @@ import { imageToWebp } from '@/imageToWebp'
 import { uploadImage } from '@/admin/imageApi'
 
 /*
- * The one photo control for the whole admin panel (menu dishes, home banners, Our story, catering…).
- * Choose a file, drag one in, or paste a link. A chosen file is checked, cropped to the shape of its
- * slot and shrunk to a small WebP in the browser (imageToWebp), then stored by /api/images in PostgreSQL.
- * The field's value is the short URL the server answers with; nothing is final until the form is saved.
+ * One photo control for the whole admin panel: menu dishes, banners, Our Story, catering, and more.
+ * A selected file is cropped and converted to WebP in the browser, then uploaded to /api/images.
+ * The form must still be saved to publish the returned URL in the site content.
  */
 const MAX_BYTES = 5 * 1024 * 1024
+const IMAGE_EXTENSION = /\.(?:jpe?g|png|webp|gif|bmp|avif|svg|heic|heif)$/i
 
-const sniff = (b) => {
-  const at = (i) => String.fromCharCode(...b.slice(i, i + 4))
-  if (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return 'jpg'
-  if (b[0] === 0x89 && at(1) === 'PNG\r') return 'png'
-  if (at(0) === 'RIFF' && at(8) === 'WEBP') return 'webp'
-  return null
-}
-
-/** Returns a message when the file may not be used, otherwise ''. Looks at the bytes, not just the name. */
+/** Quickly rejects empty, oversized, or clearly non-image files before decoding. */
 async function problemWith(file) {
   if (!file.size) return 'That file is empty.'
   if (file.size > MAX_BYTES) return `That file is ${(file.size / 1048576).toFixed(1)} MB. The limit is 5 MB. Choose a smaller photo.`
-  if (!/\.(jpe?g|png|webp)$/i.test(file.name) || !sniff(new Uint8Array(await file.slice(0, 12).arrayBuffer()))) {
-    return 'Only JPG, JPEG, PNG and WebP photos can be used.'
+
+  // Let the browser decoder and imageToWebp validate the actual content.
+  // This accepts common formats, including iPhone HEIC/HEIF photos.
+  if (!file.type?.toLowerCase().startsWith('image/') && !IMAGE_EXTENSION.test(file.name)) {
+    return 'Choose an image file. JPG, PNG, WebP, GIF, BMP, AVIF, SVG and HEIC/HEIF are supported.'
   }
   return ''
 }
@@ -50,15 +45,22 @@ export default function ImageField({ id, label, value, size, maxLength, onChange
     if (!file || busy) return
     setError('')
     setDone('')
+
     const problem = await problemWith(file)
-    if (problem) return setError(problem)
+    if (problem) {
+      setError(problem)
+      return
+    }
+
     setStage('preparing')
     setProgress(0)
     onBusy?.(true)
+
     try {
       const { blob } = await imageToWebp(file, size)
-      setPreview(URL.createObjectURL(blob)) // shown at once, while the upload runs
+      setPreview(URL.createObjectURL(blob))
       setStage('uploading')
+
       const url = await uploadImage(blob, setProgress)
       onUploaded?.(url)
       onChange(url)
@@ -74,7 +76,7 @@ export default function ImageField({ id, label, value, size, maxLength, onChange
 
   const pick = (event) => {
     const file = event.target.files?.[0]
-    event.target.value = '' // lets the same file be chosen again
+    event.target.value = ''
     take(file)
   }
 
@@ -114,20 +116,41 @@ export default function ImageField({ id, label, value, size, maxLength, onChange
             }}
             onDragLeave={() => setDragging(false)}
             onDrop={drop}
-            className={cn('rounded-xl border-2 border-dashed p-3 text-center sm:text-left', dragging ? 'border-primary bg-cream-deep' : 'border-cocoa/30')}
+            className={cn(
+              'rounded-xl border-2 border-dashed p-3 text-center sm:text-left',
+              dragging ? 'border-primary bg-cream-deep' : 'border-cocoa/30',
+            )}
           >
-            <input ref={inputRef} type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" onChange={pick} className="sr-only" tabIndex={-1} aria-label={`Choose a photo for ${label}`} />
+            <input
+              ref={inputRef}
+              type="file"
+              accept="image/*,.heic,.heif,.svg"
+              onChange={pick}
+              className="sr-only"
+              tabIndex={-1}
+              aria-label={`Choose a photo for ${label}`}
+            />
             <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
               <Button type="button" size="sm" disabled={busy} onClick={() => inputRef.current?.click()}>
                 {value ? 'Replace photo' : 'Browse files'}
               </Button>
               {value && (
-                <Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => { setDone(''); setError(''); onChange('') }}>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  disabled={busy}
+                  onClick={() => {
+                    setDone('')
+                    setError('')
+                    onChange('')
+                  }}
+                >
                   Remove
                 </Button>
               )}
             </div>
-            <p className="mt-2 text-sm text-cocoa/70">or drag a photo here · JPG, PNG or WebP · up to 5 MB</p>
+            <p className="mt-2 text-sm text-cocoa/70">or drag an image here · common image formats are converted to WebP · up to 5 MB</p>
             <p className="text-sm text-cocoa/70">
               It is cropped to {size[0]}×{size[1]} and shrunk automatically.
             </p>
