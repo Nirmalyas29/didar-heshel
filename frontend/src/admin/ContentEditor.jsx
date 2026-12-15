@@ -209,6 +209,7 @@ export default function ContentEditor({ section, value, customized, onSaved, onR
   const [note, setNote] = useState('')
   const [saving, setSaving] = useState(false)
   const [uploading, setUploading] = useState(false)
+  const [version, setVersion] = useState(0) // bumped on save, so photo fields drop their "Press Save" notes
   const [uploaded] = useState(() => new Set())
   const [editor] = useState(() => ({
     setBusy: setUploading,
@@ -227,6 +228,7 @@ export default function ContentEditor({ section, value, customized, onSaved, onR
       if (stale.length) deleteImages(new Set(stale))
       onSaved(data.value)
       setDraft(structuredClone(data.value))
+      setVersion((n) => n + 1)
       setNote('Saved. The live site shows this immediately.')
     } catch (e) {
       setError(e.message)
@@ -267,7 +269,7 @@ export default function ContentEditor({ section, value, customized, onSaved, onR
         }}
       >
         <EditorContext value={editor}>
-          <fieldset disabled={uploading} className="min-w-0 space-y-5">
+          <fieldset key={version} disabled={uploading} className="min-w-0 space-y-5">
             {Object.entries(section.fields).map(([key, node]) => (
               <Field key={key} node={node} path={[key]} value={draft?.[key]} onChange={(next) => setDraft((current) => setAt(current, [key], next))} />
             ))}
