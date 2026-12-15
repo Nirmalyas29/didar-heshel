@@ -6,7 +6,6 @@ import content from '../api/content.js'
 import reset from '../api/admin-reset.js'
 import orders from '../api/orders.js'
 import { sessionCookie } from '../server/lib/adminAuth.js'
-import { invalidateContent } from '../server/lib/content.js'
 import { mergeContent, sanitizeSection, ContentError, SECTIONS } from '../frontend/src/lib/contentSchema.js'
 import { MENU } from '../frontend/src/content/menu.js'
 import { HOME } from '../frontend/src/content/home.js'
@@ -21,7 +20,6 @@ beforeEach(async () => {
   mock.method(console, 'error', () => {})
   env = await setupEnv()
   db = startFakeDb()
-  invalidateContent()
 })
 afterEach(async () => {
   mock.restoreAll()
@@ -97,7 +95,6 @@ describe('GET /api/content', () => {
   it('returns saved sections to anyone, and nothing when none are saved', async () => {
     assert.deepEqual((await call(content)).body.overrides, {})
     db.content.push({ key: 'site', value: { contact: { phone: '+91 98300 00000' } } })
-    invalidateContent()
     assert.deepEqual((await call(content)).body.overrides, { site: { contact: { phone: '+91 98300 00000' } } })
   })
 })

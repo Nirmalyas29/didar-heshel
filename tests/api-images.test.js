@@ -4,7 +4,6 @@ import { afterEach, beforeEach, describe, it, mock } from 'node:test'
 import adminContent from '../api/admin-content.js'
 import images from '../api/images.js'
 import { sessionCookie } from '../server/lib/adminAuth.js'
-import { invalidateContent } from '../server/lib/content.js'
 import { call, setupEnv } from './helpers/api.js'
 import { startFakeDb } from './helpers/fakeDb.js'
 
@@ -14,7 +13,6 @@ beforeEach(async () => {
   mock.method(console, 'error', () => {})
   env = await setupEnv()
   db = startFakeDb()
-  invalidateContent()
 })
 afterEach(async () => {
   mock.restoreAll()

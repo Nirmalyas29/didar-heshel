@@ -1,12 +1,16 @@
-import { Outlet, ScrollRestoration } from 'react-router-dom'
+import { Outlet, ScrollRestoration, useLocation } from 'react-router-dom'
+import { ROUTES } from '@/constants/routes'
 import { useCart } from '@/features/cart/CartContext'
+import FaqChatbot from './FaqChatbot'
 import Footer from './Footer'
 import Header from './Header'
 import MobileCartBar from './MobileCartBar'
+import SocialRail from './SocialRail'
 
 /** Shell shared by every public page: skip link, header, routed content, footer, floating cart bar. */
 export default function MainLayout() {
   const { count } = useCart()
+  const onAdmin = useLocation().pathname.startsWith(ROUTES.admin)
   return (
     <div className={`flex min-h-screen flex-col ${count > 0 ? 'pb-20' : ''}`}>
       <a
@@ -21,6 +25,12 @@ export default function MainLayout() {
       </main>
       <Footer />
       <MobileCartBar />
+      {!onAdmin && (
+        <>
+          <SocialRail />
+          <FaqChatbot raised={count > 0} />
+        </>
+      )}
       <ScrollRestoration />
     </div>
   )
