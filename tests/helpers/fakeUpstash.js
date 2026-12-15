@@ -144,6 +144,10 @@ export function createRes() {
       res.body = payload
       return res
     },
+    end(payload) {
+      res.body = payload
+      return res
+    },
   }
   return res
 }
