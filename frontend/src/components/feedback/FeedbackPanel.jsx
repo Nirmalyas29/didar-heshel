@@ -10,23 +10,30 @@ import { ratingSummary, visibleFeedback } from '@/lib/feedback'
  * arrow keys and the Previous / Next buttons all work (CSS scroll-snap; no library). Renders nothing until
  * the admin has added feedback (Admin → Guest feedback).
  */
-function StarRow({ className }) {
+function Star({ fill }) {
+  const percent = Math.max(0, Math.min(1, fill)) * 100
   return (
-    <span className={`inline-flex ${className}`} aria-hidden="true">
-      {[0, 1, 2, 3, 4].map((i) => (
-        <svg key={i} viewBox="0 0 24 24" className="h-5 w-5 shrink-0" fill="currentColor">
-          <path d="m12 2.8 2.7 5.9 6.4.7-4.8 4.3 1.3 6.3L12 16.7l-5.6 3.3 1.3-6.3L2.9 9.4l6.4-.7L12 2.8Z" />
-        </svg>
-      ))}
+    <span className="relative inline-block h-5 w-5 shrink-0">
+      <svg viewBox="0 0 24 24" className="h-5 w-5 text-mustard" style={{ opacity: 0.25 }} fill="currentColor" aria-hidden="true">
+        <path d="m12 2.8 2.7 5.9 6.4.7-4.8 4.3 1.3 6.3L12 16.7l-5.6 3.3 1.3-6.3L2.9 9.4l6.4-.7L12 2.8Z" />
+      </svg>
+      {percent > 0 && (
+        <span className="absolute inset-y-0 left-0 overflow-hidden" style={{ width: `${percent}%` }}>
+          <svg viewBox="0 0 24 24" className="h-5 w-5 text-mustard" fill="currentColor" aria-hidden="true">
+            <path d="m12 2.8 2.7 5.9 6.4.7-4.8 4.3 1.3 6.3L12 16.7l-5.6 3.3 1.3-6.3L2.9 9.4l6.4-.7L12 2.8Z" />
+          </svg>
+        </span>
+      )}
     </span>
   )
 }
 
-/** Every guest feedback card shows five filled stars, whatever rating was entered. */
-function Stars() {
+/** Stars filled to `value` out of 5, including fractions (4.8 fills 96%). */
+function Stars({ value }) {
+  const rating = Math.max(0, Math.min(5, value))
   return (
-    <span role="img" aria-label="5 out of 5 stars" className="relative inline-flex">
-      <StarRow className="text-mustard" />
+    <span role="img" aria-label={`${value} out of 5 stars`} className="inline-flex items-center">
+      {[0, 1, 2, 3, 4].map((i) => <Star key={i} fill={rating - i} />)}
     </span>
   )
 }
@@ -73,7 +80,7 @@ export default function FeedbackPanel() {
                 <span className="text-7xl font-medium leading-none">{overall.toFixed(1)}</span>
                 <span className="ml-1 text-2xl text-cocoa-400">/5</span>
               </p>
-              <div className="mt-3"><Stars /></div>
+              <div className="mt-3"><Stars value={overall} /></div>
               {count > 0 && <p className="mt-2 text-cocoa-400">Based on {count.toLocaleString('en-IN')} review{count === 1 ? '' : 's'}</p>}
             </div>
           )}
@@ -90,7 +97,7 @@ export default function FeedbackPanel() {
             {items.map((item) => (
               <li key={item.id} className="w-[85%] shrink-0 snap-start sm:w-[calc(50%-0.75rem)]">
                 <figure className="flex h-full flex-col gap-4 rounded-card bg-surface p-6 shadow-soft ring-1 ring-mustard/40">
-                  <Stars />
+                  <Stars value={item.rating} />
                   <blockquote className="flex-1 whitespace-pre-line text-cocoa-400">“{item.text}”</blockquote>
                   <figcaption>
                     <span className="block font-medium">{item.name}</span>
