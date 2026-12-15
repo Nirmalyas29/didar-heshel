@@ -30,7 +30,7 @@ const long = (label, max, extra = {}) => ({ type: 'long', label, max, ...extra }
 const TALL = [960, 1200] // 4:5
 const WIDE = [960, 720] // 4:3
 const SQUARE = [800, 800]
-const image = (label, size, sizeAt) => ({ type: 'url', label, max: 400, size, sizeAt })
+const image = (label, size, sizeAt) => ({ type: 'url', label, max: 400, upload: true, size, sizeAt })
 
 const photo = {
   type: 'group',
@@ -135,8 +135,16 @@ export const SECTIONS = [
   {
     key: 'menu',
     label: 'Menu',
-    description: 'Categories and dishes. Prices and availability here also control what the ordering system accepts.',
+    description: 'Top image, categories and dishes. Prices and availability here also control what the ordering system accepts.',
     fields: {
+      hero: {
+        type: 'group',
+        label: 'Top of the Menu page',
+        of: {
+          image: image('Menu header photo', WIDE),
+          alt: text('Photo description (for screen readers)', 160),
+        },
+      },
       meta: {
         type: 'group',
         label: 'Menu settings',
