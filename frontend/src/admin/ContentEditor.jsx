@@ -10,19 +10,6 @@ import { apiClient } from '@/services'
  * the form can never offer something the site cannot store.
  */
 const box = 'mt-1 block w-full rounded-xl border border-cocoa/30 bg-white px-3 py-2'
-const IMAGE_FIELD_HINT = /(?:image|photo|picture|portrait|avatar|banner|cover|thumbnail|logo|hero)/i
-
-function imageSizeFor(node, path, label) {
-  const configuredSize = node.sizeAt?.[path.at(-2)] ?? node.size
-  if (configuredSize) return configuredSize
-
-  const context = [label, ...path.filter((part) => typeof part === 'string')].join(' ')
-  if (!IMAGE_FIELD_HINT.test(context)) return null
-  if (/(?:portrait|avatar)/i.test(context)) return [900, 1200]
-  if (/(?:banner|cover|hero)/i.test(context)) return [1600, 900]
-  return [1200, 900]
-}
-
 const blank = (node) => {
   switch (node.type) {
     case 'money':
@@ -80,7 +67,7 @@ function Field({ node, path, value, onChange }) {
         </label>
       )
     case 'url': {
-      const imageSize = imageSizeFor(node, path, label)
+      const imageSize = node.upload ? (node.sizeAt?.[path.at(-2)] ?? node.size) : null
       if (imageSize) {
         return <ImageField id={id} label={label} value={value} size={imageSize} maxLength={node.max} onChange={onChange} onBusy={setBusy} onUploaded={track} className={box} />
       }
