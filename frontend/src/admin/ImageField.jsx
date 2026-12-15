@@ -9,13 +9,13 @@ import { uploadImage } from '@/admin/imageApi'
  * A selected file is cropped and converted to WebP in the browser, then uploaded to /api/images.
  * The form must still be saved to publish the returned URL in the site content.
  */
-const MAX_BYTES = 5 * 1024 * 1024
+const MAX_BYTES = 20 * 1024 * 1024
 const IMAGE_EXTENSION = /\.(?:jpe?g|png|webp|gif|bmp|avif|svg|heic|heif)$/i
 
 /** Quickly rejects empty, oversized, or clearly non-image files before decoding. */
 async function problemWith(file) {
   if (!file.size) return 'That file is empty.'
-  if (file.size > MAX_BYTES) return `That file is ${(file.size / 1048576).toFixed(1)} MB. The limit is 5 MB. Choose a smaller photo.`
+  if (file.size > MAX_BYTES) return `That file is ${(file.size / 1048576).toFixed(1)} MB. The limit is 20 MB. Choose a smaller photo.`
 
   // Let the browser decoder and imageToWebp validate the actual content.
   // This accepts common formats, including iPhone HEIC/HEIF photos.
@@ -150,7 +150,7 @@ export default function ImageField({ id, label, value, size, maxLength, onChange
                 </Button>
               )}
             </div>
-            <p className="mt-2 text-sm text-cocoa/70">Or drag a photo here. Common image formats are converted to WebP (up to 5 MB).</p>
+            <p className="mt-2 text-sm text-cocoa/70">Or drag a photo here. Common image formats are converted to WebP (up to 20 MB).</p>
             <p className="text-sm text-cocoa/70">
               It is cropped to {size[0]}×{size[1]} and shrunk automatically.
             </p>
