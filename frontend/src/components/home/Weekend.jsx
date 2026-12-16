@@ -3,6 +3,7 @@ import { Button, Photo, Section, WhatsAppButton } from '@/components/ui'
 import { ROUTES } from '@/constants/routes'
 import { HOME } from '@/content/home'
 import { homeDishId } from '@/lib/homeMenu'
+import { formatPrice } from '@/lib/menu'
 import { openCart } from '@/lib/useCart'
 
 /** Set like a printed menu: dish, dotted leader, price. */
@@ -31,10 +32,10 @@ export default function Weekend() {
                 <div className="min-w-0 flex-1 self-center">
                   <div className="flex items-baseline gap-3">
                     <h3 className="text-2xl font-medium sm:text-[1.7rem]">{item.title}</h3>
-                    {item.price && (
+                    {typeof item.price === 'number' && (
                       <>
                         <span aria-hidden="true" className="min-w-6 flex-1 translate-y-[-0.3rem] border-b border-dotted border-cream/40" />
-                        <span className="font-display text-2xl font-medium text-mustard-300">{item.price}</span>
+                        <span className="font-display text-2xl font-medium text-mustard-300">{formatPrice(item.price)}</span>
                       </>
                     )}
                   </div>

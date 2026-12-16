@@ -103,7 +103,7 @@ function Field({ node, path, value, onChange }) {
             min="0"
             step="0.01"
             value={value ?? ''}
-            placeholder="blank shows “to be confirmed”"
+            placeholder="leave blank if no price yet"
             onChange={(e) => onChange(e.target.value === '' ? null : Number(e.target.value))}
             className={box}
           />
